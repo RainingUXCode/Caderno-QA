@@ -1,0 +1,8 @@
+* text=auto
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.woff2 binary
+*.js text eol=lf
+vendor/** linguist-vendored

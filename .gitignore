@@ -1,0 +1,13 @@
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+
+# Backups e relatórios gerados localmente
+*_Backup_*.json
+*_Relatorio-Parcial_*.docx
+*_Relatorio-Semanal_*.docx

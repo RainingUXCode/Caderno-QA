@@ -1,0 +1,655 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Caderno de QA offline para checklists, anotações, histórico e relatórios de testes."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Caderno de Testes Personalizável</title>
+<style>
+/* Layout: cabeçalho fixo com 4 abas; conteúdo em coluna única, até 760px. */
+:root{
+  --bg:#f2f3f8; --surface:#ffffff; --soft:#e9eaf5; --ink:#181a2b; --mute:#5d6078; --line:#dcdee9;
+  --accent:#4a4fc4; --accent-ink:#ffffff;
+  --ok:#1f7a4d; --ok-bg:#e0f2e8; --bad:#b3261e; --bad-bg:#fbe6e4; --warn:#855400; --warn-bg:#fbefd2; --info:#3b5a8c; --info-bg:#e4ecf8;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11121c; --surface:#1a1c2b; --soft:#23253a; --ink:#eceef8; --mute:#a0a4bd; --line:#2e3148;
+  --accent:#9ea2ff; --accent-ink:#11121c;
+  --ok:#6fd6a0; --ok-bg:#17302a; --bad:#ff9a92; --bad-bg:#3a1f25; --warn:#f1c46a; --warn-bg:#35290f; --info:#9db9ee; --info-bg:#1d2a44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11121c; --surface:#1a1c2b; --soft:#23253a; --ink:#eceef8; --mute:#a0a4bd; --line:#2e3148;
+  --accent:#9ea2ff; --accent-ink:#11121c;
+  --ok:#6fd6a0; --ok-bg:#17302a; --bad:#ff9a92; --bad-bg:#3a1f25; --warn:#f1c46a; --warn-bg:#35290f; --info:#9db9ee; --info-bg:#1d2a44; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:14px 0 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:1.25rem;letter-spacing:-.01em}
+.brand small{color:var(--mute);font-size:.8rem}
+.status{font-size:.75rem;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.status.on i{background:var(--ok)} .status.local i{background:var(--warn)}
+nav.tabs{display:flex;gap:4px;margin-top:10px}
+nav.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;font-weight:600;color:var(--mute);min-height:44px}
+nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+nav.tabs .n{font-weight:500;font-size:.75rem;background:var(--soft);border-radius:10px;padding:1px 7px;margin-left:4px;color:var(--mute)}
+main{padding-top:18px;display:flex;flex-direction:column;gap:16px}
+.intro{color:var(--mute);font-size:.9rem;margin:0}
+.intro b{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:34px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.sec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:12px 14px;min-height:48px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .st{font-family:var(--f-head);font-weight:600;font-size:1rem}
+details.sec>summary .meta{font-size:.8rem;color:var(--mute);display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--soft);overflow:hidden;display:block;margin-top:6px}
+.bar b{display:block;height:100%;background:var(--accent)}
+.tag-bad{color:var(--bad);font-weight:600}
+.hint{margin:0;padding:0 14px 8px;color:var(--mute);font-size:.85rem}
+ul.items{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.it.ok{background:var(--ok-bg)} .it.fail{background:var(--bad-bg)} .it.na{opacity:.7}
+.it .tx{min-width:0;overflow-wrap:anywhere}
+.seg{display:flex;gap:4px}
+.seg button{width:40px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:1rem;line-height:1}
+.seg button[aria-pressed="true"][data-v="ok"]{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.seg button[aria-pressed="true"][data-v="fail"]{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.seg button[aria-pressed="true"][data-v="na"]{background:var(--mute);border-color:var(--mute);color:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:1.05rem;margin-bottom:10px}
+form.note{display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+label.f span.o{font-weight:400;text-transform:none;letter-spacing:0}
+input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-size:.8rem;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:0 0 4px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.chk input{width:18px;height:18px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:.85rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.nl{display:flex;flex-direction:column;gap:10px;list-style:none;padding:0;margin:0}
+.nc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nc .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--mute)}
+.badge{border-radius:6px;padding:1px 8px;font-weight:600;font-size:.75rem;background:var(--soft);color:var(--mute)}
+.badge.A{background:var(--bad-bg);color:var(--bad)} .badge.B{background:var(--warn-bg);color:var(--warn)} .badge.C{background:var(--info-bg);color:var(--info)}
+.badge.k{background:var(--soft);color:var(--ink)}
+.nc p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.nc .sub{font-size:.85rem;color:var(--mute)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px 16px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-family:var(--f-head);margin-bottom:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-family:var(--f-head);font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--mute)}
+.stat.A b{color:var(--bad)} .stat.B b{color:var(--warn)} .stat.C b{color:var(--info)}
+textarea.out{min-height:240px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+details.tip{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:.88rem}
+details.tip summary{cursor:pointer;font-weight:600}
+details.tip ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+.msg{font-size:.85rem;color:var(--ok);min-height:1.2em}
+@media (prefers-reduced-motion:no-preference){.bar b{transition:width .25s}}
+input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)} nav.tabs{flex-wrap:wrap} nav.tabs button{min-width:100px} .daybar{margin:12px 0;display:flex;gap:8px;align-items:end;flex-wrap:wrap}.daybar label{flex:1;min-width:150px}.weeklyfields{display:flex;flex-direction:column;gap:12px}.ratingrow{display:grid;grid-template-columns:1fr minmax(190px,240px);gap:8px;align-items:center}.ratingrow input{grid-column:1/-1}@media(max-width:520px){.ratingrow{grid-template-columns:1fr}.ratingrow input{grid-column:1}} </style>
+<link rel="stylesheet" href="assets/css/fonts.css">
+</head><body>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div><h1 id="app-title">Caderno de Testes</h1><small id="app-subtitle">Modelo personalizável</small></div>
+    <span class="status" id="status"><i></i><span>iniciando…</span></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-check" aria-selected="true" data-a="tab" data-t="check">Checklist<span class="n" id="n-check">0%</span></button>
+    <button role="tab" id="tab-notes" aria-selected="false" data-a="tab" data-t="notes">Anotações<span class="n" id="n-notes">0</span></button>
+    <button role="tab" id="tab-sum" aria-selected="false" data-a="tab" data-t="sum">Relatórios</button>
+  <button role="tab" id="tab-day" aria-selected="false" data-a="tab" data-t="day">Histórico diário</button>
+</nav><div class="daybar"><label class="f">Dia de teste<select id="active-day"></select></label><label class="f">Abrir outro dia<input type="date" id="pick-day"></label><button class="btn sm" id="open-day">Abrir dia</button></div>
+</header>
+
+<main>
+<!-- CHECKLIST -->
+<section id="p-check" role="tabpanel">
+  <p class="intro">Abra uma seção e vá marcando enquanto joga. <b>✓</b> funcionou, <b>✕</b> deu problema (abre uma anotação já preenchida), <b>–</b> não testei. Toque de novo no botão para desmarcar.</p>
+  <div class="chips" style="margin:12px 0" id="cfilter">
+    <button class="chip" data-a="cf" data-v="all" aria-pressed="true">Todos</button>
+    <button class="chip" data-a="cf" data-v="todo" aria-pressed="false">Pendentes</button>
+    <button class="chip" data-a="cf" data-v="fail" aria-pressed="false">Com problema</button>
+  </div>
+  <div id="checklist" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<!-- ANOTAÇÕES -->
+<section id="p-notes" role="tabpanel" hidden>
+  <div class="card" id="formcard">
+    <h2 id="formtitle">Nova anotação</h2>
+    <form class="note" id="nf" autocomplete="off">
+      <fieldset><legend>Tipo</legend>
+        <div class="chips" id="kinds">
+          <button type="button" class="chip" data-a="kind" data-v="bug" aria-pressed="true">Bug</button>
+          <button type="button" class="chip" data-a="kind" data-v="obs" aria-pressed="false">Observação</button>
+          <button type="button" class="chip" data-a="kind" data-v="ideia" aria-pressed="false">Ideia ou pedido</button>
+          <button type="button" class="chip" data-a="kind" data-v="duvida" aria-pressed="false">Dúvida</button>
+        </div>
+      </fieldset>
+      <label class="f" for="f-text">O que aconteceu
+        <textarea id="f-text" placeholder="Ex.: Ao concluir um objetivo, a recompensa não foi entregue."></textarea>
+      </label>
+      <label class="f" for="f-where">Onde e o que você estava fazendo
+        <input type="text" id="f-where" placeholder="Ex.: Fase 3, após concluir o objetivo principal">
+      </label>
+      <div class="row">
+        <label class="f" for="f-area">Área
+          <select id="f-area"></select>
+        </label>
+        <fieldset id="repro-wrap"><legend>Repetiu?</legend>
+          <div class="chips" id="repro">
+            <button type="button" class="chip" data-a="repro" data-v="sim" aria-pressed="false">Sim</button>
+            <button type="button" class="chip" data-a="repro" data-v="nao" aria-pressed="false">Não</button>
+            <button type="button" class="chip" data-a="repro" data-v="" aria-pressed="true">Não tentei</button>
+          </div>
+        </fieldset>
+      </div>
+      <fieldset id="sev-wrap"><legend>Gravidade</legend>
+        <div class="chips" id="sev">
+          <button type="button" class="chip" data-a="sev" data-v="A" aria-pressed="false">A · impediu de continuar</button>
+          <button type="button" class="chip" data-a="sev" data-v="B" aria-pressed="false">B · atrapalhou</button>
+          <button type="button" class="chip" data-a="sev" data-v="C" aria-pressed="true">C · detalhe</button>
+        </div>
+      </fieldset>
+      <details class="tip" id="more">
+        <summary>Detalhes extras (passos para repetir, esperado)</summary>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+          <label class="f" for="f-steps">Passos para reproduzir <span class="o">(um por linha)</span>
+            <textarea id="f-steps" placeholder="1. Abrir a fase&#10;2. Concluir o objetivo&#10;3. Verificar a recompensa"></textarea>
+          </label>
+          <label class="f" for="f-exp">O que você esperava que acontecesse
+            <input type="text" id="f-exp" placeholder="A recompensa ser adicionada corretamente">
+          </label>
+        </div>
+      </details>
+      <label class="chk" for="f-ev"><input type="checkbox" id="f-ev"> Tenho print ou vídeo disso</label>
+      <label class="f" for="f-link">Link da evidência <span class="o">(opcional)</span>
+        <input type="url" id="f-link" placeholder="https://drive.google.com/...">
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit" id="f-save">Salvar anotação</button>
+        <button class="btn ghost" type="button" id="f-cancel" hidden data-a="cancel">Cancelar edição</button>
+      </div>
+      <div class="msg" id="f-msg" role="status"></div>
+    </form>
+  </div>
+
+  <details class="tip" style="margin-top:12px">
+    <summary>Como escrever uma boa anotação de bug</summary>
+    <ol>
+      <li>Título que diga o problema, não o sintoma vago.</li>
+      <li>Onde estava e o que fez logo antes.</li>
+      <li>Passos para repetir. Se repetiu, marque "Sim".</li>
+      <li>O que esperava versus o que aconteceu.</li>
+      <li>Prints ou vídeo: o nome do arquivo leva o número do problema.</li>
+    </ol>
+  </details>
+
+  <div class="chips" style="margin:16px 0 10px" id="nfilter">
+    <button class="chip" data-a="nf" data-v="all" aria-pressed="true">Todas</button>
+    <button class="chip" data-a="nf" data-v="bug" aria-pressed="false">Bugs</button>
+    <button class="chip" data-a="nf" data-v="obs" aria-pressed="false">Observações</button>
+    <button class="chip" data-a="nf" data-v="ideia" aria-pressed="false">Ideias</button>
+    <button class="chip" data-a="nf" data-v="duvida" aria-pressed="false">Dúvidas</button>
+  </div>
+  <ul class="nl" id="nlist"></ul>
+</section>
+
+<section id="p-day" hidden role="tabpanel"><div class="card"><h2>Histórico diário</h2><p class="intro">Cada dia possui seu próprio checklist, anotações e tempo de teste. Abra um dia para continuar de onde parou.</p><div id="day-list" style="display:grid;gap:8px;margin-top:12px"></div></div><div class="card" style="margin-top:12px"><h2>Personalização</h2><div class="row"><label class="f" for="cfg-project">Nome do projeto ou jogo<input type="text" id="cfg-project" placeholder="Ex.: Meu Projeto"></label><label class="f" for="cfg-tester">Nome padrão do testador<input type="text" id="cfg-tester" placeholder="Opcional"></label></div><p class="intro">Esses dados aparecem no caderno, nos relatórios e nos arquivos Word. Podem ser alterados a qualquer momento.</p></div><div class="card" style="margin-top:12px"><h2>Backup dos registros</h2><div class="actions"><button class="btn" id="backup">Exportar backup JSON</button><label class="btn ghost">Restaurar backup<input type="file" id="restore" accept=".json" hidden></label></div><p class="intro">Restaurar substitui os registros locais deste caderno.</p></div></section>
+<!-- RESUMO -->
+<section id="p-sum" role="tabpanel" hidden style="display:flex;flex-direction:column;gap:16px">
+  <div class="stats" id="stats"></div>
+<div class="card"><h2>Período do relatório</h2><div class="row"><label class="f">De<input type="date" id="week-start"></label><label class="f">Até<input type="date" id="week-end"></label></div><label class="chk"><input type="checkbox" id="include-old"> Incluir registros anteriores sem data</label><p class="intro" id="week-count"></p></div>
+<div class="card"><h2>Sua sessão diária (dia aberto)</h2><div class="row"><label class="f">Como testou<select id="m-input"><option value="">—</option><option>Teclado</option><option>Controle</option><option>Teclado e controle</option><option>Navegador</option><option>Celular ou tablet</option><option>Outro ambiente</option></select></label><label class="f">Horas de teste neste dia<input type="text" id="m-hours" inputmode="decimal" placeholder="Ex.: 1,5"></label></div></div>
+<div class="card"><h2 id="weekly-title">Formulário semanal</h2><div class="weeklyfields" id="weekly-fields"></div></div>
+  <div class="card">
+    <h2>Texto para o relatório da equipe</h2>
+    <p class="intro" style="margin-bottom:10px">Gerado a partir dos dias selecionados e das respostas do formulário. Copie e cole no documento Word.</p>
+    <textarea class="out" id="report" readonly></textarea>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" id="copy" data-a="copy">Copiar texto</button>
+      <button class="btn ghost" id="export-docx" data-a="docx">Exportar para Word (.docx)</button>
+    </div>
+    <div class="msg" id="copymsg" role="status"></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="vendor/docx/docx.umd.js"></script>
+<script>
+const SECTIONS=[
+{id:'menu',title:'Menus e opções',hint:'Quase tudo aqui é rápido de testar e costuma esconder bugs.',items:[
+ ['m1','O projeto abre sem erro, tela vazia ou congelamento'],
+ ['m2','Todos os botões do menu principal respondem e levam onde dizem'],
+ ['m3','Dá para navegar nos menus só com teclado e só com controle'],
+ ['m4','Volumes (geral, música, efeitos, voz) mudam o som de verdade'],
+ ['m5','Opções de vídeo (resolução, tela cheia/janela, V-Sync) aplicam e são lembradas ao reabrir'],
+ ['m6','Trocar idioma e legendas: o texto não quebra nem fica cortado'],
+ ['m7','Remapear teclas funciona e trata conflitos de forma clara'],
+ ['m8','Sair pelo menu encerra corretamente (o processo não fica preso)']]},
+{id:'save',title:'Salvar e carregar',hint:'Perder progresso é gravidade A. Dê atenção especial aqui.',items:[
+ ['s1','Salvar, fechar e carregar: itens, recursos, posição e objetivos voltam iguais'],
+ ['s2','Usar mais de um slot de save sem misturar os dados'],
+ ['s3','Começar um novo ciclo com dados antigos existentes não apaga o anterior'],
+ ['s4','Salvamento automático acontece quando esperado e avisa o jogador'],
+ ['s5','Fechar à força (Alt+F4 ou Gerenciador de Tarefas) e reabrir: o save não corrompe'],
+ ['s6','Carregar um save durante uma transição, cena ou ação importante'],
+ ['s7','O ícone ou aviso de salvando some no fim e não trava o jogo']]},
+{id:'tut',title:'Tutorial e clareza',hint:'Aqui sua opinião de iniciante vale ouro. Anote onde ficou perdido.',items:[
+ ['t1','O tutorial explica o básico sem exigir adivinhação'],
+ ['t2','Cada dica aparece na hora certa e não repete sem necessidade'],
+ ['t3','Dá para rever tutoriais e dicas depois'],
+ ['t4','O objetivo atual está claro e é fácil de consultar'],
+ ['t5','Marcadores, mapa ou indicadores levam ao lugar certo'],
+ ['t6','Os textos de ajuda batem com os comandos reais'],
+ ['t7','Anotar onde ficou perdido e o que faltou explicar']]},
+{id:'hist',title:'História e diálogos',hint:'Leia com atenção: erros de texto são bugs gravidade C, mas contam.',items:[
+ ['h1','Diálogos aparecem completos e na ordem certa'],
+ ['h2','Sem erros de português, texto cortado ou sobreposto'],
+ ['h3','Dá para avançar, pular e rever diálogos'],
+ ['h4','Pular cenas não quebra objetivos ou a progressão'],
+ ['h5','Escolhas e eventos têm efeito coerente com o que foi dito'],
+ ['h6','Nomes de personagens, itens e lugares são consistentes'],
+ ['h7','Objetivos concluem na ordem normal e também fora da ordem esperada']]},
+{id:'comb',title:'Jogabilidade e mecânicas',hint:'Teste cada ação isoladamente e depois em combinação.',items:[
+ ['c1','Ações e interações correspondem ao retorno visual e sonoro apresentado'],
+ ['c2','Habilidades, ferramentas e recursos usam os valores e tempos corretos'],
+ ['c3','Movimento, esquiva ou defesa respondem de forma consistente'],
+ ['c4','Estados, valores e barras são atualizados corretamente'],
+ ['c5','Personagens, inimigos e objetos interativos não ficam presos no cenário'],
+ ['c6','Comandos rápidos ou combinados não travam nem quebram animações'],
+ ['c7','Abrir menu, pausar ou trocar equipamento durante uma ação'],
+ ['c8','Falhar ou reiniciar: retorno, perdas e checkpoint funcionam como esperado'],
+ ['c9','Desafios, fases ou chefes registram corretamente início e conclusão'],
+ ['c10','A câmera acompanha bem em espaços e situações diferentes']]},
+{id:'world',title:'Mundo, fases e progressão',hint:'Teste regras que interagem entre si e a permanência do estado ao mudar de área.',items:[
+ ['v1','Requisitos e recursos insuficientes bloqueiam a ação e explicam o motivo'],
+ ['v2','A ação funciona com a quantidade exata exigida'],
+ ['v3','Cancelar uma ação devolve ou mantém recursos conforme informado'],
+ ['v4','Posicionamento, limites e colisões impedem sobreposições indevidas'],
+ ['v5','Personagens ou unidades executam tarefas sem ficar parados ou presos'],
+ ['v6','Produção, consumo e passagem de tempo funcionam como indicado, se existirem'],
+ ['v7','Limites de inventário, unidades ou construções são tratados corretamente'],
+ ['v8','Ciclos, dias ou eventos acontecem apenas a quantidade prevista'],
+ ['v9','Números e textos da interface correspondem ao estado real'],
+ ['v10','Sair de uma área e voltar preserva corretamente o progresso']]},
+{id:'ctrl',title:'Controles',hint:'Teste teclado e controle. Anote qual controle usou.',items:[
+ ['k1','Comandos respondem sem atraso perceptível'],
+ ['k2','Teclado: todas as ações disponíveis e ícones corretos'],
+ ['k3','Controle: conecta, funciona, e os ícones mostram os botões certos'],
+ ['k4','Trocar de teclado para controle (e o contrário) durante o uso'],
+ ['k5','Desconectar o controle durante o uso: pausa ou avisa, sem travar'],
+ ['k6','Analógico: zona morta e vibração (se existir)'],
+ ['k7','Botão segurado, vários botões juntos, ou apertar durante carregamento']]},
+{id:'vis',title:'Visual',hint:'',items:[
+ ['vi1','Sem texturas faltando, cortes ou objetos flutuando'],
+ ['vi2','Animações fluidas, sem pulos ou teleporte'],
+ ['vi3','Efeitos de habilidades e partículas aparecem sem esconder a tela inteira'],
+ ['vi4','Interface legível em resoluções diferentes e em modo janela'],
+ ['vi5','Personagem ou objetos atravessando paredes (colisão)'],
+ ['vi6','Dá para ler os textos em todos os fundos']]},
+{id:'aud',title:'Dublagem, músicas e sons',hint:'',items:[
+ ['a1','Músicas tocam no momento certo e trocam sem cortar de forma brusca'],
+ ['a2','Existem efeitos nas ações, interações e menus'],
+ ['a3','A dublagem sincroniza com o texto e o volume é equilibrado'],
+ ['a4','Nenhum som repete em loop, estoura ou some'],
+ ['a5','O som continua certo depois de Alt+Tab ou pausa']]},
+{id:'perf',title:'Desempenho e estabilidade',hint:'Use o contador de FPS ou a ferramenta de desempenho disponível na plataforma.',items:[
+ ['d1','FPS estável. Anotar onde cai (cenas, áreas ou ações específicas)'],
+ ['d2','Tempos de carregamento aceitáveis'],
+ ['d3','Jogo aberto por mais de 1 hora sem ficar mais lento'],
+ ['d4','Travadinhas (stutter) em momentos específicos'],
+ ['d5','Sem fechamentos inesperados. Se houver, anotar o que fazia']]},
+{id:'edge',title:'Testes fora do comum',hint:'O "e se eu fizer algo errado?" que só um QA faz.',items:[
+ ['b1','Alt+Tab, minimizar e voltar ao projeto'],
+ ['b2','Alternar entre tela cheia e janela durante o uso'],
+ ['b3','Pausar e despausar várias vezes seguidas'],
+ ['b4','Abrir menu ou pular durante cutscene'],
+ ['b5','Perder a internet (se o projeto usar recursos online)'],
+ ['b6','Suspender o PC e voltar'],
+ ['b7','Mudar de monitor ou resolução durante o uso'],
+ ['b8','Fazer as coisas fora de ordem (pular tutorial, ir ao fim antes do começo)']]},
+{id:'exp',title:'Sua experiência',hint:'Respostas para as perguntas abertas do relatório.',items:[
+ ['e1','Dificuldade: onde ficou fácil ou difícil demais'],
+ ['e2','Ritmo: partes cansativas, repetitivas ou longas demais'],
+ ['e3','O que mais gostou no período'],
+ ['e4','O que quis fazer e o projeto não permitiu'],
+ ['e5','Ao parar de jogar, teve vontade de continuar? Por quê?'],
+ ['e6','Recomendaria hoje a um amigo? O que falta?']]}
+];
+const AREAS=SECTIONS.map(s=>s.title).concat(['Outro']);
+const KINDS={bug:'Bug',obs:'Observação',ideia:'Ideia',duvida:'Dúvida'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S={checks:{},meta:{input:""}}, notes=[], stateRef=null, notesCol=null, mode='init';
+let cfilter='all', nfilter='all', openSec=new Set(['menu']), editId=null, tab='check';
+let form={kind:'bug',repro:'',sev:'C'}, delArm=null, saveTimer=null;
+const LS='caderno-testes-personalizavel-v1'; const LEGACY='caderno-testes-personalizavel-legacy-v1';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const defaultPeriod=()=>{const base=new Date();base.setHours(12,0,0,0);const offset=(base.getDay()+6)%7,start=new Date(base),end=new Date(base);start.setDate(base.getDate()-offset);end.setDate(start.getDate()+6);const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {start:iso(start),end:iso(end)}};
+let days={}, active=today(), weeks={}, period={...defaultPeriod(),old:false}, config={projectName:'',testerName:''};
+
+const originalTimes={};
+const recordUpdates={};
+function applyRecordUpdates(){for(const day of Object.values(days)){for(const n of day.notes||[]){if(recordUpdates[n.id])Object.assign(n,recordUpdates[n.id])}}}
+function blankDay(){return {S:{checks:{},meta:{input:''}},notes:[]}}
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days&&typeof j.days==='object'){days=j.days;active=j.active;weeks=j.weeks||{};period=j.period||period;config={...config,...(j.config||{})}}}catch(e){days={};weeks={}}if(!days||typeof days!=='object')days={};if(!days[active]){active=today();if(!days[active])days[active]=blankDay()}S=days[active].S||blankDay().S;notes=Array.isArray(days[active].notes)?days[active].notes:[];days[active]={S,notes}}
+function lsSave(){days[active]={S,notes};try{localStorage.setItem(LS,JSON.stringify({days,active,weeks,period,config}));setStatus()}catch(e){$('#status').lastElementChild.textContent='Não foi possível salvar neste navegador'}}
+function projectName(){return String(config.projectName||'').trim()||'Projeto sem nome'}
+function projectSlug(){return projectName().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'Projeto'}
+function renderConfig(){const configured=String(config.projectName||'').trim();$('#app-title').textContent=configured||'Caderno de Testes';$('#app-subtitle').textContent=configured?'Caderno de testes personalizável':'Modelo personalizável';$('#cfg-project').value=config.projectName||'';$('#cfg-tester').value=config.testerName||'';document.title=(configured?configured+' · ':'')+'Caderno de Testes'}
+function setStatus(){
+  const el=$('#status');el.className='status '+(mode==='cloud'?'on':mode==='local'?'local':'');
+  el.lastElementChild.textContent=mode==='cloud'?'salvo automaticamente':mode==='local'?'salvo só neste navegador':'conectando…';
+}
+function saveState(){
+  if(mode==='cloud'&&stateRef){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{stateRef.set({checks:S.checks,meta:S.meta}).catch(()=>{mode='local';setStatus();lsSave()})},350)}
+  else lsSave();
+}
+function saveNote(n){
+  const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n;else notes.push(n);
+  notes.sort((a,b)=>a.ts-b.ts);
+  if(mode==='cloud'&&notesCol){notesCol.doc(n.id).set(n).catch(()=>{mode='local';setStatus();lsSave()})}else lsSave();
+  renderNotes();renderSummary();
+}
+function delNote(id){
+  notes=notes.filter(n=>n.id!==id);
+  if(mode==='cloud'&&notesCol)notesCol.doc(id).delete().catch(()=>{});else lsSave();
+  renderNotes();renderSummary();
+}
+
+/* ---------- Checklist ---------- */
+function renderChecklist(){
+  let total=0,done=0;
+  const html=SECTIONS.map(sec=>{
+    const n=sec.items.length;
+    const d=sec.items.filter(it=>S.checks[it[0]]).length;
+    const f=sec.items.filter(it=>S.checks[it[0]]==='fail').length;
+    total+=n;done+=d;
+    const vis=sec.items.filter(it=>{const v=S.checks[it[0]];return cfilter==='all'||(cfilter==='todo'&&!v)||(cfilter==='fail'&&v==='fail')});
+    if(!vis.length)return '';
+    const lis=vis.map(it=>{
+      const v=S.checks[it[0]]||'';
+      const b=(val,lab,ch)=>`<button type="button" data-a="chk" data-id="${it[0]}" data-v="${val}" aria-pressed="${v===val}" aria-label="${lab}" title="${lab}">${ch}</button>`;
+      return `<li class="it ${v}"><span class="tx">${esc(it[1])}</span><span class="seg">${b('ok','Funcionou','✓')}${b('fail','Deu problema','✕')}${b('na','Não testei','–')}</span></li>`;
+    }).join('');
+    return `<details class="sec" data-id="${sec.id}"${(openSec.has(sec.id)||cfilter!=='all')?' open':''}>
+      <summary><span class="st">${esc(sec.title)}</span><span class="meta">${f?`<span class="tag-bad">${f} ✕</span>`:''}<span>${d}/${n}</span></span><i class="bar"><b style="width:${Math.round(d/n*100)}%"></b></i></summary>
+      ${sec.hint?`<p class="hint">${esc(sec.hint)}</p>`:''}<ul class="items">${lis}</ul></details>`;
+  }).join('');
+  $('#checklist').innerHTML=html||`<div class="empty"><b>Nada por aqui</b>Nenhum item neste filtro.</div>`;
+  const all=SECTIONS.reduce((a,s)=>a+s.items.length,0),dn=Object.keys(S.checks).filter(k=>S.checks[k]).length;
+  $('#n-check').textContent=Math.round(dn/all*100)+'%';
+}
+
+/* ---------- Anotações ---------- */
+function fmt(ts){if(!ts)return "Data original não informada";try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Fortaleza'})}catch(e){return ''}}
+function bugNum(id){return notes.filter(n=>n.kind==='bug').findIndex(n=>n.id===id)+1}
+function repLabel(r){return r==='sim'?'Sim':r==='nao'?'Não':r==='parcial'?'Parcialmente':'Ainda não tentei'}
+function evidenceUrl(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'||u.protocol==='http:'?u.href:''}catch(e){return ''}}
+function renderNotes(){
+  const list=notes.filter(n=>nfilter==='all'||n.kind===nfilter).slice().reverse();
+  $('#n-notes').textContent=notes.length;
+  if(!list.length){
+    $('#nlist').innerHTML=`<li class="empty"><b>${notes.length?'Nada neste filtro':'Nenhuma anotação ainda'}</b>${notes.length?'Troque o filtro acima.':'Marque ✕ em um item do checklist ou use o formulário acima assim que algo acontecer.'}</li>`;return;
+  }
+  $('#nlist').innerHTML=list.map(n=>{
+    const num=n.kind==='bug'?bugNum(n.id):0;
+    const armed=delArm===n.id;
+    const link=evidenceUrl(n.evidenceLink);
+    return `<li class="nc"><div class="h">${num?`<span class="badge k">Problema ${num}</span>`:`<span class="badge k">${esc(KINDS[n.kind]||'Nota')}</span>`}${n.kind==='bug'&&n.sev?`<span class="badge ${esc(n.sev)}">Gravidade ${esc(n.sev)}</span>`:''}${n.area?`<span>${esc(n.area)}</span>`:''}<span>· ${fmt(n.ts)}</span></div>
+      <p>${esc(n.text)}</p>
+      ${n.where?`<div class="sub">Onde: ${esc(n.where)}</div>`:''}
+      ${n.steps?`<div class="sub" style="white-space:pre-wrap">Passos:\n${esc(n.steps)}</div>`:''}
+      ${n.expected?`<div class="sub">Esperado: ${esc(n.expected)}</div>`:''}
+      <div class="sub">${n.kind==='bug'?`Repetiu: ${repLabel(n.repro)} · `:''}${n.evidence?`Print/vídeo: sim (${esc(n.evidenceFile||(num?`problema-${num}`:'arquivo informado'))})`:''}</div>
+      ${link?`<div class="sub"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir evidência</a></div>`:''}
+      <div class="actions"><button class="btn ghost sm" data-a="edit" data-id="${esc(n.id)}">Editar</button><button class="btn ghost sm" data-a="del" data-id="${esc(n.id)}">${armed?'Confirmar exclusão':'Excluir'}</button></div></li>`;
+  }).join('');
+}
+function syncForm(){
+  document.querySelectorAll('#kinds .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===form.kind));
+  document.querySelectorAll('#repro .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===form.repro));
+  document.querySelectorAll('#sev .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===form.sev));
+  const bug=form.kind==='bug';$('#sev-wrap').hidden=!bug;$('#repro-wrap').hidden=!bug;$('#more').hidden=!bug;
+  $('#formtitle').textContent=editId?'Editar anotação':'Nova anotação';
+  $('#f-save').textContent=editId?'Salvar alterações':'Salvar anotação';
+  $('#f-cancel').hidden=!editId;
+}
+function resetForm(){
+  editId=null;form={kind:'bug',repro:'',sev:'C'};
+  ['f-text','f-where','f-steps','f-exp','f-link'].forEach(i=>$('#'+i).value='');
+  $('#f-ev').checked=false;$('#f-area').value=AREAS[0];syncForm();
+}
+function prefill(area,where){
+  resetForm();$('#f-area').value=area;$('#f-where').value=where;form.kind='bug';syncForm();
+}
+
+/* ---------- Resumo ---------- */
+function reportText(records=notes,compact=false){
+  const bugs=records.filter(n=>n.kind==='bug');let t='';
+  if(bugs.length||!compact){
+    t+='== PROBLEMAS ==\n';
+    if(!bugs.length)t+='(nenhum registrado)\n';
+    bugs.forEach((n,i)=>{
+      t+=`\nProblema ${i+1} · Gravidade ${n.sev||'?'}${n.area?' · '+n.area:''}\nO que aconteceu: ${n.text}\n`;
+      if(n.where||!compact)t+=`Onde e o que fazia: ${n.where||'—'}\n`;
+      if(n.repro||!compact)t+=`Repetiu: ${repLabel(n.repro)}\n`;
+      if(n.evidence||!compact)t+=`Print ou vídeo: ${n.evidence?`Sim (${n.evidenceFile||`problema-${i+1}`})`:'Não'}\n`;
+      if(n.evidenceLink||!compact)t+=`Link da evidência: ${n.evidenceLink||'—'}\n`;
+      if(n.steps)t+=`Passos:\n${n.steps}\n`;
+      if(n.expected)t+=`Esperado: ${n.expected}\n`;
+    });
+  }
+  [['obs','OBSERVAÇÕES'],['ideia','IDEIAS E PEDIDOS'],['duvida','DÚVIDAS']].forEach(k=>{
+    const l=records.filter(n=>n.kind===k[0]);if(!l.length)return;
+    if(t&&!t.endsWith('\n\n'))t+='\n';
+    t+=`== ${k[1]} ==\n`;l.forEach(n=>{t+=`- ${n.area?'['+n.area+'] ':''}${n.text}${n.where?' ('+n.where+')':''}\n`;if(n.evidence)t+=`  Print ou vídeo: sim${n.evidenceFile?' ('+n.evidenceFile+')':''}\n`;if(n.evidenceLink)t+=`  Link da evidência: ${n.evidenceLink}\n`});
+  });
+  return t.trimEnd();
+}
+function renderSummary(){
+  const all=weekNotes();const c=s=>all.filter(n=>n.kind==='bug'&&n.sev===s).length;
+  $('#stats').innerHTML=`<div class="stat A"><b>${c('A')}</b><span>Gravidade A</span></div><div class="stat B"><b>${c('B')}</b><span>Gravidade B</span></div><div class="stat C"><b>${c('C')}</b><span>Gravidade C</span></div><div class="stat"><b>${all.filter(n=>n.kind!=='bug').length}</b><span>Outras notas</span></div>`;
+  $('#report').value=weeklyText();
+}
+function renderMeta(){
+  [['m-input','input'],['m-hours','hours']].forEach(p=>{const e=$('#'+p[0]);if(document.activeElement!==e)e.value=(S.meta||{})[p[1]]||''});
+}
+function renderAll(){renderConfig();renderChecklist();renderNotes();renderSummary();renderMeta();setStatus()}
+
+/* ---------- Eventos ---------- */
+function go(t){
+  tab=t;
+  ['check','notes','sum','day'].forEach(k=>{$('#p-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  $('#p-sum').style.display=t==='sum'?'flex':'none';
+  if(t==='day')renderDays();if(t==='sum')renderWeekly();window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
+  if(a==='tab')go(b.dataset.t);
+  else if(a==='cf'){cfilter=v;document.querySelectorAll('#cfilter .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));renderChecklist()}
+  else if(a==='nf'){nfilter=v;document.querySelectorAll('#nfilter .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));renderNotes()}
+  else if(a==='chk'){
+    const cur=S.checks[id];
+    if(cur===v)delete S.checks[id];else S.checks[id]=v;
+    saveState();renderChecklist();renderSummary();
+    if(v==='fail'&&cur!==v){
+      const sec=SECTIONS.find(s=>s.items.some(i=>i[0]===id));const it=sec.items.find(i=>i[0]===id);
+      prefill(sec.title,'Checklist: '+it[1]);go('notes');$('#f-text').focus();
+    }
+  }
+  else if(a==='kind'){form.kind=v;syncForm()}
+  else if(a==='repro'){form.repro=v;syncForm()}
+  else if(a==='sev'){form.sev=v;syncForm()}
+  else if(a==='cancel'){resetForm()}
+  else if(a==='edit'){
+    const n=notes.find(x=>x.id===id);if(!n)return;
+    editId=id;form={kind:n.kind,repro:n.repro||'',sev:n.sev||'C'};
+    $('#f-text').value=n.text||'';$('#f-where').value=n.where||'';$('#f-steps').value=n.steps||'';$('#f-exp').value=n.expected||'';$('#f-link').value=n.evidenceLink||'';
+    $('#f-area').value=n.area||AREAS[0];$('#f-ev').checked=!!n.evidence;$('#more').open=!!(n.steps||n.expected);
+    syncForm();$('#formcard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  else if(a==='del'){
+    if(delArm===id){delArm=null;delNote(id)}else{delArm=id;renderNotes();setTimeout(()=>{if(delArm===id){delArm=null;renderNotes()}},4000)}
+  }
+  else if(a==='autofill')autofillWeekly();
+  else if(a==='docx')exportDocx();
+  else if(a==='copy'){
+    const ta=$('#report');ta.select();
+    const ok=m=>{$('#copymsg').textContent=m;setTimeout(()=>$('#copymsg').textContent='',3000)};
+    (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>ok('Copiado.')).catch(()=>ok('Selecione o texto acima e copie com Ctrl+C.'));
+  }
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('sec')){if(d.open)openSec.add(d.dataset.id);else openSec.delete(d.dataset.id)}},true);
+$('#nf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('#f-text').value.trim();
+  if(!text){$('#f-msg').textContent='';$('#f-text').focus();$('#f-text').placeholder='Escreva o que aconteceu antes de salvar.';return}
+  const old=editId?notes.find(x=>x.id===editId):null;
+  const bug=form.kind==='bug';
+  saveNote({id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:old?old.ts:Date.now(),kind:form.kind,text:text,where:$('#f-where').value.trim(),area:$('#f-area').value,
+    sev:bug?form.sev:'',repro:bug?form.repro:'',steps:bug?$('#f-steps').value.trim():'',expected:bug?$('#f-exp').value.trim():'',evidence:$('#f-ev').checked,evidenceFile:old?.evidenceFile||'',evidenceLink:$('#f-link').value.trim()});
+  const was=!!editId;resetForm();$('#f-msg').textContent=was?'Alterações salvas.':'Anotação salva.';setTimeout(()=>$('#f-msg').textContent='',2500);
+});
+$('#f-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#nf').requestSubmit()});
+[['m-input','input'],['m-hours','hours']].forEach(p=>{$('#'+p[0]).addEventListener('change',e=>{S.meta=S.meta||{};S.meta[p[1]]=e.target.value.trim();saveState();renderSummary()})});
+
+const aspects=['Experiência geral','Jogabilidade e mecânicas','Mundo, fases e progressão','História e diálogos','Dublagem, músicas e sons','Visual (arte, animações, efeitos)','Controles e resposta dos comandos','Clareza do que fazer (tutoriais e objetivos)'];
+const reportTypes={partial:'Relatório parcial — Testes em andamento',weekly:'Relatório semanal — Testes finalizados'};
+const scoreLabels={'1':'Muito ruim','2':'Ruim','3':'Regular','4':'Bom','5':'Excelente'};
+const partialLabels={progress:'Até onde chegou nos testes',newgame:'Começou um novo ciclo, sessão ou versão durante os testes?',summary:'Resumo dos testes',score:'Nota geral dos testes',difficulty:'Dificuldade durante os testes'};
+const evidenceFolder='';
+const fields=[['name','Nome do testador','input'],['progress','Até onde chegou nos testes','input'],['newgame','Começou um novo ciclo, sessão ou versão nesta semana?',['Sim','Não, continuei o anterior']],['summary','Resumo da semana','textarea'],['score','Nota geral da semana',['1','2','3','4','5']],['difficulty','Dificuldade nesta semana',['Fácil demais','Na medida','Difícil demais']],['hard','Onde ficou fácil ou difícil demais?','textarea'],['liked','O que mais gostou?','textarea'],['annoyed','O que mais incomodou, cansou ou irritou?','textarea'],['lost','Ficou perdido ou sem saber o que fazer? Onde?','textarea'],['wanted','O que quis fazer e o projeto não permitiu, ou esperava que existisse?','textarea'],['continue','Teve vontade de continuar? Por quê?','textarea'],['suggest','Sugestões e comentários livres','textarea'],['recommend','Recomendaria o projeto a outra pessoa hoje?',['Sim','Talvez','Não']],['missing','O que falta para a resposta ser Sim (ou continuar sendo)?','textarea']];
+function weekKey(){return period.start+'|'+period.end}
+function weekData(){return weeks[weekKey()]||(weeks[weekKey()]={})}
+function selectedDays(){days[active]={S,notes};return Object.keys(days).filter(d=>d==='legacy'?period.old:(!period.start||d>=period.start)&&(!period.end||d<=period.end)).sort()}
+function dayHasTests(d){const day=days[d];return !!day&&((day.notes||[]).length||Object.keys(day.S?.checks||{}).length||String(day.S?.meta?.hours||'').trim())}
+function partialDays(){const limit=today();return selectedDays().filter(d=>d!=='legacy'&&d<=limit&&dayHasTests(d))}
+function reportDays(partial){const dated=partial?partialDays():selectedDays().filter(d=>d!=='legacy');return period.old&&days.legacy?[...dated,'legacy']:dated}
+function weekNotes(ds=selectedDays()){return ds.flatMap(d=>days[d]?.notes||[])}
+function hoursFor(ds){let total=0,has=false;for(const d of ds){if(d==='legacy')continue;const v=String(days[d]?.S?.meta?.hours||'').trim();const n=Number(v.replace(',','.'));if(v&&Number.isFinite(n)&&n>=0){total+=n;has=true}}return has?String(Math.round(total*100)/100).replace('.',','):''}
+function hoursTotal(){return hoursFor(selectedDays())||'—'}
+function formatBrDate(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)?d.split('-').reverse().join('/'):d}
+function scoreText(value){const v=String(value||'');return scoreLabels[v]?v+'/5 — '+scoreLabels[v]:'Não avaliado'}
+function scoreOptions(value){const v=String(value||'');return `<option value="" ${!v?'selected':''}>Não avaliado</option>`+Object.entries(scoreLabels).map(([n,label])=>`<option value="${n}" ${v===n?'selected':''}>${n} — ${label}</option>`).join('')}
+function testedPeriod(ds){if(!ds.length)return '';return ds.length===1?formatBrDate(ds[0]):formatBrDate(ds[0])+' até '+formatBrDate(ds[ds.length-1])}
+function addReportSection(sections,title,lines){const body=Array.isArray(lines)?lines.filter(Boolean).join('\n'):String(lines||'').trim();if(body)sections.push([title,body])}
+function partialReport(w){
+  const dated=partialDays(),ds=reportDays(true),records=weekNotes(ds),hours=hoursFor(dated),inputs=[...new Set(dated.map(d=>days[d]?.S?.meta?.input).filter(Boolean))];
+  const sections=[],ident=[];
+  if(w.name)ident.push('Nome: '+w.name);
+  if(dated.length)ident.push('Período testado: '+testedPeriod(dated));
+  if(hours)ident.push('Horas registradas no período: '+hours);
+  if(inputs.length)ident.push('Como testou: '+inputs.join(', '));
+  if(w.progress)ident.push('Até onde chegou nos testes: '+w.progress);
+  if(w.newgame)ident.push('Novo ciclo, sessão ou versão: '+w.newgame);
+  addReportSection(sections,'IDENTIFICAÇÃO',ident);
+  addReportSection(sections,'RESUMO DOS TESTES',w.summary);
+  if(records.length)addReportSection(sections,'PROBLEMAS E ANOTAÇÕES',reportText(records,true));
+  let t=projectName()+' · '+reportTypes.partial+'\n\n';
+  sections.forEach((s,i)=>{t+=(i+1)+'. '+s[0]+'\n'+s[1]+'\n\n'});
+  return t;
+}
+function fullWeeklyReport(w){
+  const ds=selectedDays(),records=weekNotes(ds),inputs=[...new Set(ds.map(d=>days[d]?.S?.meta?.input).filter(Boolean))];
+  let t=projectName()+' · '+reportTypes.weekly+'\n\n1. IDENTIFICAÇÃO\nNome: '+(w.name||'—')+'\nSemana: '+formatBrDate(period.start||'—')+' até '+formatBrDate(period.end||'—')+'\nHoras registradas: '+hoursTotal()+'\nComo testou: '+(inputs.join(', ')||'—')+'\nAté onde chegou: '+(w.progress||'—')+'\nNovo ciclo, sessão ou versão: '+(w.newgame||'—')+'\n\n2. RESUMO DA SEMANA\n'+(w.summary||'—')+'\nNota geral: '+scoreText(w.score)+'\n\n3. PROBLEMAS E ANOTAÇÕES\n'+reportText(records,false)+'\n\n4. SUA AVALIAÇÃO\n';
+  aspects.forEach((a,i)=>{t+=a+': '+scoreText(w['r'+i])+(w['c'+i]?' · '+w['c'+i]:'')+'\n'});t+='Dificuldade: '+(w.difficulty||'—')+'\nOnde: '+(w.hard||'—')+'\n\n5. SUA EXPERIÊNCIA\n';fields.slice(7,12).forEach(([k,l])=>t+=l+'\n'+(w[k]||'—')+'\n');t+='\n6. SUGESTÕES E COMENTÁRIOS\n'+(w.suggest||'—')+'\n\n7. PARA FECHAR\nRecomendaria: '+(w.recommend||'—')+'\nO que falta: '+(w.missing||'—')+'\n';return t;
+}
+function weeklyText(){const w=weekData();return w.reportType==='partial'?partialReport(w):fullWeeklyReport(w)}
+const wordColors={blue:'2E4A6B',pale:'E8EEF5',gray:'808080',dark:'404040',border:'AAB8C8',link:'0563C1',white:'FFFFFF',black:'000000'};
+function wordRuns(value,options={}){const {TextRun}=window.docx;const lines=String(value??'').split(/\r?\n/),runs=[];lines.forEach((line,i)=>{if(i)runs.push(new TextRun({break:1,font:'Arial',size:21}));runs.push(new TextRun({text:line,font:'Arial',size:21,color:wordColors.black,...options}))});return runs}
+function wordParagraph(value='',options={}){const {Paragraph}=window.docx;return new Paragraph({spacing:{after:100,line:276},...options,children:options.children||wordRuns(value,options.run||{})})}
+function wordHeading(number,title){const {Paragraph}=window.docx;return new Paragraph({keepNext:true,spacing:{before:300,after:100},children:[new window.docx.TextRun({text:number+'. '+title,font:'Arial',size:26,bold:true,color:wordColors.blue})]})}
+function wordSubheading(title){return new window.docx.Paragraph({keepNext:true,spacing:{before:180,after:70},children:[new window.docx.TextRun({text:title,font:'Arial',size:22,bold:true,color:wordColors.blue})]})}
+function wordLink(url,label='Abrir evidência'){const safe=evidenceUrl(url);if(!safe)return null;const {ExternalHyperlink,TextRun}=window.docx;return new ExternalHyperlink({link:safe,children:[new TextRun({text:label,font:'Arial',size:20,color:wordColors.link,underline:{}})]})}
+function wordCell(content,{fill,width,bold=false,color=wordColors.black,columnSpan}={}){const {TableCell,Paragraph,TextRun,WidthType,ShadingType,VerticalAlign,BorderStyle}=window.docx;const border={style:BorderStyle.SINGLE,size:4,color:wordColors.border};const children=Array.isArray(content)?content:[new Paragraph({spacing:{before:50,after:50},children:[new TextRun({text:String(content??''),font:'Arial',size:20,bold,color})]})];return new TableCell({columnSpan,width:width?{size:width,type:WidthType.DXA}:undefined,verticalAlign:VerticalAlign.CENTER,margins:{top:90,bottom:90,left:120,right:120},shading:fill?{fill,type:ShadingType.CLEAR,color:'auto'}:undefined,borders:{top:border,bottom:border,left:border,right:border},children})}
+function wordInfoTable(rows){const {Table,TableRow,WidthType,TableLayoutType}=window.docx;return new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[3000,6638],layout:TableLayoutType.FIXED,rows:rows.map(([label,value])=>new TableRow({cantSplit:true,children:[wordCell(label,{fill:wordColors.pale,width:3000,bold:true}),wordCell(value,{width:6638})]}))})}
+function wordValueParagraph(value){return new window.docx.Paragraph({spacing:{before:50,after:50},children:wordRuns(value||'—',{size:20})})}
+function wordLinkParagraph(url,label){const link=wordLink(url,label);return new window.docx.Paragraph({spacing:{before:50,after:50},children:link?[link]:wordRuns('—',{size:20})})}
+function wordBugBlock(n,index,compact){const {Table,TableRow,WidthType,TableLayoutType,Paragraph,TextRun}=window.docx;const rows=[new TableRow({cantSplit:true,tableHeader:true,children:[wordCell([new Paragraph({spacing:{before:40,after:40},children:[new TextRun({text:'Problema '+index,font:'Arial',size:22,bold:true,color:wordColors.white})]})],{fill:wordColors.blue,columnSpan:2})]})];const add=(label,value,children)=>{if(compact&&!value&&!children)return;rows.push(new TableRow({cantSplit:true,children:[wordCell(label,{fill:wordColors.pale,width:2500,bold:true}),wordCell(children||String(value||'—'),{width:7138})]}))};add('Categoria',n.area);add('Gravidade',n.sev);add('Descrição',n.text);add('Contexto',n.where);add('Reprodutibilidade',n.repro?repLabel(n.repro):'');add('Passos de reprodução',n.steps);add('Resultado esperado',n.expected);if(n.evidenceFile)add('Arquivo da evidência',n.evidenceFile);const link=wordLink(n.evidenceLink,'Abrir evidência');if(link)add('Link da evidência',n.evidenceLink,[new Paragraph({spacing:{before:50,after:50},children:[link]})]);return new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[2500,7138],layout:TableLayoutType.FIXED,rows})}
+function wordNoteBlocks(records,label){const out=[];records.forEach((n,i)=>{out.push(new window.docx.Paragraph({keepNext:true,spacing:{before:i?170:0,after:60},children:[new window.docx.TextRun({text:label+' '+(i+1)+(n.area?' · '+n.area:''),font:'Arial',size:21,bold:true,color:wordColors.dark})]}));out.push(wordParagraph(n.text));if(n.where)out.push(wordParagraph('Contexto: '+n.where,{run:{size:20,color:wordColors.dark}}));const link=wordLink(n.evidenceLink,'Abrir evidência');if(link)out.push(new window.docx.Paragraph({spacing:{after:100},children:[link]}))});return out}
+function wordEvidenceFolder(){return null}
+function wordTitleBlock(typeLabel){const {Paragraph,TextRun,BorderStyle}=window.docx;return [new Paragraph({spacing:{after:40},children:[new TextRun({text:projectName(),font:'Arial',size:40,bold:true,color:wordColors.blue})]}),new Paragraph({spacing:{after:260},border:{bottom:{color:wordColors.blue,space:8,style:BorderStyle.SINGLE,size:8}},children:[new TextRun({text:typeLabel,font:'Arial',size:26,color:wordColors.dark})]})]}
+function wordFooter(typeLabel){const {Footer,Paragraph,TextRun,AlignmentType,PageNumber}=window.docx;return new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:projectName()+' · '+typeLabel+' · Página ',font:'Arial',size:16,color:wordColors.gray}),new TextRun({children:[PageNumber.CURRENT],font:'Arial',size:16,color:wordColors.gray})]})]})}
+function wordDocument(children,typeLabel){const {Document}=window.docx;return new Document({creator:'Caderno de Testes Personalizável',title:projectName()+' · '+typeLabel,description:'Relatório de testes exportado pelo caderno',styles:{default:{document:{run:{font:'Arial',size:21,color:wordColors.black},paragraph:{spacing:{after:100,line:276}}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134,header:708,footer:708}}},footers:{default:wordFooter(typeLabel)},children}]})}
+function wordIdentificationRows(w,partial,dated,inputs,hours){const rows=[];const add=(label,value,always=false)=>{if(always||String(value||'').trim())rows.push([label,value||'—'])};add('Nome do testador',w.name,!partial);add(partial?'Período testado':'Semana',partial?testedPeriod(dated):formatBrDate(period.start)+' até '+formatBrDate(period.end),true);add(partial?'Horas registradas no período':'Horas registradas na semana',hours,!partial);add('Como testou',inputs.join(', '),!partial);add('Até onde chegou nos testes',w.progress,!partial);add('Novo ciclo, sessão ou versão?',w.newgame,!partial);return rows}
+function buildPartialWord(w){const ds=reportDays(true),dated=partialDays(),records=weekNotes(ds),inputs=[...new Set(dated.map(d=>days[d]?.S?.meta?.input).filter(Boolean))],hours=hoursFor(dated),children=wordTitleBlock(reportTypes.partial);const addSection=(number,title,content)=>{if(!content.length)return;children.push(wordHeading(number,title),...content)};addSection(1,'Identificação',[wordInfoTable(wordIdentificationRows(w,true,dated,inputs,hours))]);if(w.summary)addSection(2,'Resumo dos testes',[wordParagraph(w.summary)]);const bugs=records.filter(n=>n.kind==='bug');if(bugs.length){const blocks=[];bugs.forEach((n,i)=>{if(i)blocks.push(wordParagraph('',{spacing:{after:100}}));blocks.push(wordBugBlock(n,i+1,true))});addSection(3,'Problemas encontrados',blocks)}const groups=[['obs',4,'Observações','Observação'],['ideia',5,'Ideias e pedidos','Ideia ou pedido'],['duvida',6,'Dúvidas','Dúvida']];groups.forEach(([kind,number,title,label])=>{const list=records.filter(n=>n.kind===kind);if(list.length)addSection(number,title,wordNoteBlocks(list,label))});return wordDocument(children,reportTypes.partial)}
+function buildWeeklyWord(w){const ds=reportDays(false),dated=selectedDays().filter(d=>d!=='legacy'),records=weekNotes(ds),inputs=[...new Set(dated.map(d=>days[d]?.S?.meta?.input).filter(Boolean))],children=wordTitleBlock(reportTypes.weekly);children.push(wordHeading(1,'Identificação'),wordInfoTable(wordIdentificationRows(w,false,dated,inputs,hoursFor(dated))));children.push(wordHeading(2,'Resumo da semana'),wordParagraph(w.summary||'—'),wordInfoTable([['Nota geral da semana',scoreText(w.score)]]));children.push(wordHeading(3,'Problemas e anotações'));const bugs=records.filter(n=>n.kind==='bug');if(bugs.length)bugs.forEach((n,i)=>{if(i)children.push(wordParagraph('',{spacing:{after:100}}));children.push(wordBugBlock(n,i+1,false))});else children.push(wordParagraph('Nenhum problema registrado.'));[['obs','Observações','Observação'],['ideia','Ideias e pedidos','Ideia ou pedido'],['duvida','Dúvidas','Dúvida']].forEach(([kind,title,label])=>{const list=records.filter(n=>n.kind===kind);if(list.length)children.push(wordSubheading(title),...wordNoteBlocks(list,label))});const {Table,TableRow,WidthType,TableLayoutType,Paragraph,TextRun}=window.docx;const header=new TableRow({cantSplit:true,tableHeader:true,children:[wordCell('Aspecto',{fill:wordColors.blue,width:3900,bold:true,color:wordColors.white}),wordCell('Nota',{fill:wordColors.blue,width:1900,bold:true,color:wordColors.white}),wordCell('Comentário',{fill:wordColors.blue,width:3838,bold:true,color:wordColors.white})]});const ratingRows=aspects.map((a,i)=>new TableRow({cantSplit:true,children:[wordCell(a,{fill:wordColors.pale,width:3900,bold:true}),wordCell(scoreText(w['r'+i]),{width:1900}),wordCell(w['c'+i]||'—',{width:3838})]}));children.push(wordHeading(4,'Sua avaliação'),wordParagraph('Escala: Não avaliado · 1 — Muito ruim · 2 — Ruim · 3 — Regular · 4 — Bom · 5 — Excelente.',{run:{size:19,italic:true,color:wordColors.gray}}),new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[3900,1900,3838],layout:TableLayoutType.FIXED,rows:[header,...ratingRows]}),wordInfoTable([['Dificuldade nesta semana',w.difficulty||'—'],['Onde ficou fácil ou difícil demais?',w.hard||'—']]));children.push(wordHeading(5,'Sua experiência'));fields.slice(7,12).forEach(([k,l])=>{children.push(new Paragraph({keepNext:true,spacing:{before:140,after:50},children:[new TextRun({text:l,font:'Arial',size:21,bold:true})]}),wordInfoTable([['Resposta',w[k]||'—']]))});children.push(wordHeading(6,'Sugestões e comentários livres'),wordParagraph(w.suggest||'—'));children.push(wordHeading(7,'Para fechar'),wordInfoTable([['Você recomendaria o projeto a outra pessoa hoje?',w.recommend||'—'],['O que falta para a resposta ser Sim?',w.missing||'—']]));return wordDocument(children,reportTypes.weekly)}
+function wordDateToken(d){return formatBrDate(d).replaceAll('/','-')}
+function wordFilename(partial){if(partial){const ds=partialDays(),stamp=ds.length===1?wordDateToken(ds[0]):ds.length>1?wordDateToken(ds[0])+'_a_'+wordDateToken(ds[ds.length-1]):wordDateToken(today());return projectSlug()+'_Relatorio-Parcial_'+stamp+'.docx'}const start=period.start?wordDateToken(period.start):wordDateToken(today()),end=period.end?wordDateToken(period.end):start;return projectSlug()+'_Relatorio-Semanal_'+start+(end!==start?'_a_'+end:'')+'.docx'}
+async function exportDocx(){const button=$('#export-docx'),msg=$('#copymsg');if(!window.docx){msg.textContent='A biblioteca de exportação não foi carregada. Verifique a conexão e tente novamente.';return}button.disabled=true;msg.textContent='Gerando documento Word…';try{lsSave();const w=weekData(),partial=w.reportType==='partial',wordDoc=partial?buildPartialWord(w):buildWeeklyWord(w),blob=await window.docx.Packer.toBlob(wordDoc),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=wordFilename(partial);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent='Documento Word exportado.'}catch(err){console.error(err);msg.textContent='Não foi possível gerar o Word. Tente novamente.'}finally{button.disabled=false;setTimeout(()=>{if(msg.textContent==='Documento Word exportado.')msg.textContent=''},4000)}}
+function uniqueTexts(records){const seen=new Set(),out=[];for(const n of records){const text=String(n.text||'').trim(),key=text.toLocaleLowerCase('pt-BR');if(text&&!seen.has(key)){seen.add(key);out.push(text)}}return out}
+function hasWords(n,words){const text=(String(n.text||'')+' '+String(n.where||'')).toLocaleLowerCase('pt-BR');return words.some(word=>text.includes(word))}
+function fillEmpty(w,key,content){if(String(w[key]||'').trim())return 0;const value=Array.isArray(content)?content.filter(Boolean).join('\n\n'):String(content||'').trim();if(!value)return 0;w[key]=value;return 1}
+function autofillWeekly(){
+  const w=weekData();if(w.reportType!=='weekly')return;
+  const records=weekNotes(reportDays(false));if(!records.length){const msg=$('#autofill-msg');if(msg)msg.textContent='Não há anotações suficientes no período selecionado.';return}
+  let filled=0;
+  const aspectAreas=[['Sua experiência'],['Jogabilidade e mecânicas'],['Mundo, fases e progressão','Salvar e carregar'],['História e diálogos'],['Dublagem, músicas e sons'],['Visual'],['Controles','Menus e opções','Desempenho e estabilidade'],['Tutorial e clareza']];
+  aspectAreas.forEach((areas,i)=>{filled+=fillEmpty(w,'c'+i,uniqueTexts(records.filter(n=>areas.includes(n.area))).map(t=>'• '+t))});
+  const counts={bug:records.filter(n=>n.kind==='bug').length,obs:records.filter(n=>n.kind==='obs').length,ideia:records.filter(n=>n.kind==='ideia').length,duvida:records.filter(n=>n.kind==='duvida').length};
+  const summaryParts=[];if(counts.bug)summaryParts.push(counts.bug+' problema(s)');if(counts.obs)summaryParts.push(counts.obs+' observação(ões)');if(counts.ideia)summaryParts.push(counts.ideia+' ideia(s) ou pedido(s)');if(counts.duvida)summaryParts.push(counts.duvida+' dúvida(s)');
+  filled+=fillEmpty(w,'summary',summaryParts.length?'No período, foram registrados '+summaryParts.join(', ')+'.':'');
+  const hardWords=['difícil','dificuldade','punitivo','trav','imped','não consegui','não era possível','preso','erro','fechou'];
+  filled+=fillEmpty(w,'hard',uniqueTexts(records.filter(n=>n.kind==='bug'||hasWords(n,hardWords))).map(t=>'• '+t));
+  filled+=fillEmpty(w,'liked',uniqueTexts(records.filter(n=>hasWords(n,['gostei','gostou','divert','agradável','muito bom']))).map(t=>'• '+t));
+  filled+=fillEmpty(w,'annoyed',uniqueTexts(records.filter(n=>hasWords(n,['incomod','cans','irrit','excesso','punitivo','trav','erro','não consegui','não funciona','ausente','imped']))).map(t=>'• '+t));
+  filled+=fillEmpty(w,'lost',uniqueTexts(records.filter(n=>n.area==='Tutorial e clareza'||hasWords(n,['perdid','sem saber','não houve indic','não ficou clara','lembrar o que']))).map(t=>'• '+t));
+  filled+=fillEmpty(w,'wanted',uniqueTexts(records.filter(n=>n.kind==='ideia'||hasWords(n,['gostaria','deveria','poderia','queria']))).map(t=>'• '+t));
+  filled+=fillEmpty(w,'continue',uniqueTexts(records.filter(n=>hasWords(n,['vontade de continuar','queria continuar','quis continuar']))).map(t=>'• '+t));
+  filled+=fillEmpty(w,'suggest',uniqueTexts(records.filter(n=>n.kind==='ideia')).map(t=>'• '+t));
+  lsSave();renderWeekly();const msg=$('#autofill-msg');if(msg)msg.textContent=filled?filled+' campo(s) vazio(s) preenchido(s) a partir das anotações.':'Nenhum campo vazio pôde ser preenchido com as anotações disponíveis.';
+}
+function renderWeekly(){
+  const w=weekData();if(!reportTypes[w.reportType]){w.reportType='weekly';lsSave()}
+  if(!String(w.name||'').trim()&&String(config.testerName||'').trim())w.name=String(config.testerName).trim();
+  const partial=w.reportType==='partial',shownDays=partial?partialDays():selectedDays(),shownHours=hoursFor(shownDays)||'—';
+  $('#weekly-title').textContent=partial?'Formulário dos testes em andamento':'Formulário semanal';
+  $('#week-start').value=period.start;$('#week-end').value=period.end;$('#include-old').checked=period.old;
+  $('#week-count').textContent=shownDays.length+' registro(s) de dia · '+weekNotes(reportDays(partial)).length+' anotações · '+shownHours+' h registradas';
+  const make=([k,l,type])=>{const label=partial?(partialLabels[k]||l):l;if(Array.isArray(type)){const options=k==='score'?scoreOptions(w[k]):`<option value="">—</option>`+type.map(x=>`<option ${w[k]===x?'selected':''}>${esc(x)}</option>`).join('');return `<label class="f">${esc(label)}<select data-week="${k}">${options}</select></label>`}return `<label class="f">${esc(label)}${type==='textarea'?`<textarea data-week="${k}">${esc(w[k]||'')}</textarea>`:`<input type="text" data-week="${k}" value="${esc(w[k]||'')}">`}</label>`};
+  const reportType=`<label class="f">Tipo de relatório<select data-week="reportType">${Object.entries(reportTypes).map(([value,label])=>`<option value="${value}" ${w.reportType===value?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
+  if(partial){$('#weekly-fields').innerHTML=reportType+fields.slice(0,4).map(make).join('')}
+  else{
+    const fill=`<div class="actions"><button type="button" class="btn ghost" data-a="autofill">Preencher com minhas anotações</button></div><div class="msg" id="autofill-msg" role="status"></div>`;
+    const scale='<h2>Avaliação por aspecto</h2><p class="intro">Escala: Não avaliado · 1 — Muito ruim · 2 — Ruim · 3 — Regular · 4 — Bom · 5 — Excelente.</p>';
+    const ratings=aspects.map((a,i)=>`<div class="ratingrow"><span>${esc(a)}</span><select aria-label="Nota ${esc(a)}" data-week="r${i}">${scoreOptions(w['r'+i])}</select><input type="text" data-week="c${i}" placeholder="Comentário (opcional)" value="${esc(w['c'+i]||'')}"></div>`).join('');
+    $('#weekly-fields').innerHTML=reportType+fields.slice(0,5).map(make).join('')+fill+scale+ratings+fields.slice(5,7).map(make).join('')+'<h2>Experiência pessoal</h2>'+fields.slice(7,12).map(make).join('')+'<h2>Sugestões e comentários</h2>'+fields.slice(12,13).map(make).join('')+'<h2>Recomendação</h2>'+fields.slice(13).map(make).join('');
+  }
+  renderSummary();
+}
+function labelDay(d){return d==='legacy'?'Registros anteriores (sem data)':d.split('-').reverse().join('/')}
+function renderDays(){const keys=Object.keys(days).sort().reverse();$('#active-day').innerHTML=keys.map(d=>`<option value="${d}">${labelDay(d)}</option>`).join('');$('#active-day').value=active;$('#day-list').innerHTML=keys.map(d=>`<div class="nc"><b>${labelDay(d)}</b><span class="sub">${days[d].notes.length} anotações · ${Object.keys(days[d].S.checks).length} marcações · ${esc(days[d].S.meta?.hours||'—')} h</span><button class="btn ghost sm" data-day="${d}">Abrir registro</button></div>`).join('')}
+function switchDay(d){if(!d)return;lsSave();if(!days[d])days[d]={S:{checks:{},meta:{input:''}},notes:[]};active=d;S=days[d].S;notes=days[d].notes;resetForm();lsSave();renderAll();renderDays();if(tab==='sum')renderWeekly()}
+$('#active-day').addEventListener('change',e=>switchDay(e.target.value));$('#open-day').onclick=()=>switchDay($('#pick-day').value);$('#day-list').onclick=e=>{const b=e.target.closest('[data-day]');if(b){switchDay(b.dataset.day);go('check')}};
+$('#weekly-fields').addEventListener('input',e=>{const key=e.target.dataset.week;if(key){weekData()[key]=e.target.value;lsSave();if(key==='reportType')renderWeekly();else renderSummary()}});
+for(const [id,k] of [['week-start','start'],['week-end','end'],['include-old','old']])$('#'+id).addEventListener('change',e=>{const v=k==='old'?e.target.checked:e.target.value;const next={...period,[k]:v};if(next.start&&next.end&&next.start>next.end){alert('A data inicial deve ser anterior ou igual à final.');renderWeekly();return}period=next;lsSave();renderWeekly()});
+for(const [id,key] of [['cfg-project','projectName'],['cfg-tester','testerName']])$('#'+id).addEventListener('input',e=>{config[key]=e.target.value;lsSave();renderConfig();renderSummary()});
+$('#backup').onclick=()=>{lsSave();const blob=new Blob([JSON.stringify({days,active,weeks,period,config},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=projectSlug()+'_Backup_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#restore').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.days||!Object.keys(j.days).length||!Object.values(j.days).every(d=>d.S&&d.S.checks&&Array.isArray(d.notes)))throw Error();if(!confirm('Substituir os registros locais pelo backup?'))return;days=j.days;active=days[j.active]?j.active:Object.keys(days)[0];weeks=j.weeks||{};period=j.period||{start:'',end:'',old:true};config={projectName:'',testerName:'',...(j.config||{})};S=days[active].S;notes=days[active].notes;lsSave();renderAll();renderDays();resetForm()}catch(err){alert('Backup inválido ou não foi possível restaurar.')}finally{e.target.value=''}};
+/* ---------- Início ---------- */
+$('#f-area').innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join('');
+syncForm();lsLoad();$('#pick-day').value=today();lsSave();renderAll();renderDays();go('check');
+mode='local';setStatus();
+</script>
+
+</body></html>
