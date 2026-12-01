@@ -100,6 +100,7 @@ details.tip ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:colu
 @media (prefers-reduced-motion:no-preference){.bar b{transition:width .25s}}
 input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)} nav.tabs{flex-wrap:wrap} nav.tabs button{min-width:100px} .daybar{margin:12px 0;display:flex;gap:8px;align-items:end;flex-wrap:wrap}.daybar label{flex:1;min-width:150px}.weeklyfields{display:flex;flex-direction:column;gap:12px}.ratingrow{display:grid;grid-template-columns:1fr minmax(190px,240px);gap:8px;align-items:center}.ratingrow input{grid-column:1/-1}@media(max-width:520px){.ratingrow{grid-template-columns:1fr}.ratingrow input{grid-column:1}} </style>
 <link rel="stylesheet" href="assets/css/fonts.css">
+<style>.settings-dialog{width:min(720px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:16px}.settings-dialog::backdrop{background:rgba(0,0,0,.55)}.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.project-config-banner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:10px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}.project-config-banner strong{font-family:var(--f-head);font-size:.95rem}.project-config-banner p{margin:2px 0 4px;color:var(--mute);font-size:.84rem}.project-config-banner .current-profile{font-size:.82rem;color:var(--mute)}.project-config-banner .current-profile b{color:var(--ink)}@media(max-width:520px){.project-config-banner{grid-template-columns:1fr}.project-config-banner button{width:100%}}</style>
 </head><body>
 
 <div class="wrap">
@@ -107,6 +108,10 @@ input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px s
   <div class="brand">
     <div><h1 id="app-title">Caderno de Testes</h1><small id="app-subtitle">Modelo personalizável</small></div>
     <span class="status" id="status"><i></i><span>iniciando…</span></span>
+  </div>
+  <div class="project-config-banner" aria-label="Configuração do projeto">
+    <div><strong>Configuração do projeto</strong><p>Escolha o tipo de projeto que você deseja testar e personalize seu caderno.</p><span class="current-profile">Perfil atual: <b id="header-profile">Jogos</b></span></div>
+    <button type="button" class="btn ghost" data-a="settings">⚙ Configurar projeto</button>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-check" aria-selected="true" data-a="tab" data-t="check">Checklist<span class="n" id="n-check">0%</span></button>
@@ -116,10 +121,15 @@ input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px s
 </nav><div class="daybar"><label class="f">Dia de teste<select id="active-day"></select></label><label class="f">Abrir outro dia<input type="date" id="pick-day"></label><button class="btn sm" id="open-day">Abrir dia</button></div>
 </header>
 
+<dialog id="project-settings" class="settings-dialog" aria-labelledby="settings-title">
+  <div class="settings-head"><h2 id="settings-title">Configurações do projeto</h2><button type="button" class="btn ghost sm" id="settings-close">Fechar</button></div>
+  <div class="card"><h3>Personalização</h3><div class="row"><label class="f" for="cfg-project">Nome do projeto<input type="text" id="cfg-project" placeholder="Ex.: Meu Projeto"></label><label class="f" for="cfg-tester">Nome padrão do testador<input type="text" id="cfg-tester" placeholder="Opcional"></label><label class="f" for="cfg-profile">Perfil de testes<select id="cfg-profile"><option value="games">Jogos</option><option value="web">Web</option><option value="mobile">Mobile</option><option value="api">API</option><option value="desktop">Desktop</option><option value="custom">Personalizado</option></select></label></div><div id="custom-editor" hidden></div><p class="intro">A troca de perfil preserva anotações, relatórios e o progresso dos checklists anteriores.</p></div>
+</dialog>
+
 <main>
 <!-- CHECKLIST -->
 <section id="p-check" role="tabpanel">
-  <p class="intro">Abra uma seção e vá marcando enquanto joga. <b>✓</b> funcionou, <b>✕</b> deu problema (abre uma anotação já preenchida), <b>–</b> não testei. Toque de novo no botão para desmarcar.</p>
+  <p class="intro" id="check-intro">Abra uma seção e vá marcando durante o teste. <b>✓</b> funcionou, <b>✕</b> deu problema (abre uma anotação já preenchida), <b>–</b> não testei. Toque de novo no botão para desmarcar.</p>
   <div class="chips" style="margin:12px 0" id="cfilter">
     <button class="chip" data-a="cf" data-v="all" aria-pressed="true">Todos</button>
     <button class="chip" data-a="cf" data-v="todo" aria-pressed="false">Pendentes</button>
@@ -142,23 +152,26 @@ input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px s
         </div>
       </fieldset>
       <label class="f" for="f-text">O que aconteceu
-        <textarea id="f-text" placeholder="Ex.: Ao concluir um objetivo, a recompensa não foi entregue."></textarea>
+        <textarea id="f-text" placeholder="Descreva o resultado observado."></textarea>
       </label>
       <label class="f" for="f-where">Onde e o que você estava fazendo
-        <input type="text" id="f-where" placeholder="Ex.: Fase 3, após concluir o objetivo principal">
+        <input type="text" id="f-where" placeholder="Ex.: tela de login, endpoint ou fluxo de instalação">
       </label>
       <div class="row">
-        <label class="f" for="f-area">Área
+        <label class="f" for="f-area">Área funcional
           <select id="f-area"></select>
         </label>
-        <fieldset id="repro-wrap"><legend>Repetiu?</legend>
+        <label class="f" for="f-layer">Camada técnica <span class="o">(opcional)</span>
+          <select id="f-layer"><option value="">—</option><option>Front-end</option><option>Back-end</option><option>API</option><option>Banco de dados</option><option>Infraestrutura / DevOps</option><option>Integração entre sistemas</option><option>Não identificado</option></select>
+        </label>
+      </div>
+      <fieldset id="repro-wrap"><legend>Repetiu?</legend>
           <div class="chips" id="repro">
             <button type="button" class="chip" data-a="repro" data-v="sim" aria-pressed="false">Sim</button>
             <button type="button" class="chip" data-a="repro" data-v="nao" aria-pressed="false">Não</button>
             <button type="button" class="chip" data-a="repro" data-v="" aria-pressed="true">Não tentei</button>
           </div>
-        </fieldset>
-      </div>
+      </fieldset>
       <fieldset id="sev-wrap"><legend>Gravidade</legend>
         <div class="chips" id="sev">
           <button type="button" class="chip" data-a="sev" data-v="A" aria-pressed="false">A · impediu de continuar</button>
@@ -176,6 +189,10 @@ input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px s
             <input type="text" id="f-exp" placeholder="A recompensa ser adicionada corretamente">
           </label>
         </div>
+      </details>
+      <details class="tip" id="environment-wrap">
+        <summary>Detalhes do ambiente <span class="o">(opcionais)</span></summary>
+        <div id="environment-fields" class="row" style="margin-top:10px"></div>
       </details>
       <label class="chk" for="f-ev"><input type="checkbox" id="f-ev"> Tenho print ou vídeo disso</label>
       <label class="f" for="f-link">Link da evidência <span class="o">(opcional)</span>
@@ -210,7 +227,7 @@ input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px s
   <ul class="nl" id="nlist"></ul>
 </section>
 
-<section id="p-day" hidden role="tabpanel"><div class="card"><h2>Histórico diário</h2><p class="intro">Cada dia possui seu próprio checklist, anotações e tempo de teste. Abra um dia para continuar de onde parou.</p><div id="day-list" style="display:grid;gap:8px;margin-top:12px"></div></div><div class="card" style="margin-top:12px"><h2>Personalização</h2><div class="row"><label class="f" for="cfg-project">Nome do projeto ou jogo<input type="text" id="cfg-project" placeholder="Ex.: Meu Projeto"></label><label class="f" for="cfg-tester">Nome padrão do testador<input type="text" id="cfg-tester" placeholder="Opcional"></label></div><p class="intro">Esses dados aparecem no caderno, nos relatórios e nos arquivos Word. Podem ser alterados a qualquer momento.</p></div><div class="card" style="margin-top:12px"><h2>Backup dos registros</h2><div class="actions"><button class="btn" id="backup">Exportar backup JSON</button><label class="btn ghost">Restaurar backup<input type="file" id="restore" accept=".json" hidden></label></div><p class="intro">Restaurar substitui os registros locais deste caderno.</p></div></section>
+<section id="p-day" hidden role="tabpanel"><div class="card"><h2>Histórico diário</h2><p class="intro">Cada dia possui seu próprio checklist, anotações e tempo de teste. Abra um dia para continuar de onde parou.</p><div id="day-list" style="display:grid;gap:8px;margin-top:12px"></div></div><div class="card" style="margin-top:12px"><h2>Backup dos registros</h2><div class="actions"><button class="btn" id="backup">Exportar backup JSON</button><label class="btn ghost">Restaurar backup<input type="file" id="restore" accept=".json" hidden></label></div><p class="intro">Restaurar substitui os registros locais pelo backup escolhido.</p></div></section>
 <!-- RESUMO -->
 <section id="p-sum" role="tabpanel" hidden style="display:flex;flex-direction:column;gap:16px">
   <div class="stats" id="stats"></div>
@@ -233,7 +250,7 @@ input[type=date],input[type=number]{width:100%;background:var(--bg);border:1px s
 
 <script src="vendor/docx/docx.umd.js"></script>
 <script>
-const SECTIONS=[
+const GAME_SECTIONS=[
 {id:'menu',title:'Menus e opções',hint:'Quase tudo aqui é rápido de testar e costuma esconder bugs.',items:[
  ['m1','O projeto abre sem erro, tela vazia ou congelamento'],
  ['m2','Todos os botões do menu principal respondem e levam onde dizem'],
@@ -333,7 +350,17 @@ const SECTIONS=[
  ['e5','Ao parar de jogar, teve vontade de continuar? Por quê?'],
  ['e6','Recomendaria hoje a um amigo? O que falta?']]}
 ];
-const AREAS=SECTIONS.map(s=>s.title).concat(['Outro']);
+const PROFILE_LABELS={games:'Jogos',web:'Web',mobile:'Mobile',api:'API',desktop:'Desktop',custom:'Personalizado'};
+const PROFILE_MODELS={
+ web:[['Autenticação e cadastro','Cadastrar e entrar com dados válidos','Mensagens claras para credenciais incorretas','Recuperação de senha e encerramento de sessão'],['Navegação e links','Links e botões levam ao destino correto','Voltar e avançar preservam o contexto','Rotas inexistentes exibem uma resposta adequada'],['Formulários e validações','Campos obrigatórios são indicados','Dados inválidos são rejeitados com orientação','Envio duplicado é prevenido'],['Responsividade','Conteúdo se ajusta a telas pequenas e grandes','Menus e diálogos cabem na tela','Não há rolagem horizontal indevida'],['Compatibilidade entre navegadores','Fluxos principais funcionam nos navegadores suportados','Fontes, controles e mídia são exibidos corretamente'],['Interface e usabilidade','Ações principais são fáceis de localizar','Estados de carregamento, sucesso e erro são visíveis'],['Acessibilidade','Campos têm rótulos associados','Fluxos podem ser usados pelo teclado','Contraste e foco permitem acompanhar a navegação'],['Desempenho e carregamento','Páginas carregam em tempo adequado','Imagens e conteúdo pesado não bloqueiam a interação'],['Sessões e segurança','Sessão expira conforme esperado','Acesso restrito exige autenticação','Dados sensíveis não aparecem indevidamente'],['Comportamentos fora do comum','Atualizar ou abrir em nova aba mantém comportamento correto','Interromper uma solicitação não corrompe a tela']],
+ mobile:[['Instalação e atualização','Instalar e abrir o aplicativo','Atualizar sem perder dados esperados','Atualização interrompida é tratada corretamente'],['Autenticação e cadastro','Cadastro e login aceitam dados válidos','Erros de autenticação são explicados','Recuperação de acesso funciona'],['Permissões do dispositivo','Permissões são solicitadas no momento adequado','Negar ou revogar permissão não trava o aplicativo'],['Gestos e interações','Toques, deslizes e gestos respondem corretamente','Teclado virtual não cobre campos importantes'],['Orientação e tela','Retrato e paisagem mantêm conteúdo utilizável','Conteúdo se adapta a diferentes resoluções'],['Notificações','Notificações abrem o conteúdo correto','Preferências e permissões de notificação são respeitadas'],['Conectividade e modo offline','Perda de conexão é informada','Retorno da conexão sincroniza ações pendentes'],['Compatibilidade entre dispositivos','Fluxos principais funcionam em dispositivos suportados','Recortes, áreas seguras e diferentes densidades são tratados'],['Desempenho e estabilidade','Telas e ações respondem sem lentidão excessiva','Uso prolongado não causa falhas ou encerramento'],['Segundo plano','Retornar ao aplicativo preserva o estado esperado','Chamadas ou interrupções externas são tratadas']],
+ api:[['Métodos HTTP e endpoints','Cada endpoint aceita os métodos previstos','Métodos não suportados recebem resposta adequada'],['Códigos de resposta','Sucesso e falha retornam códigos coerentes','Cabeçalhos e códigos correspondem ao resultado'],['Autenticação e autorização','Credenciais válidas permitem acesso autorizado','Acesso sem permissão é negado'],['Validação de parâmetros','Parâmetros obrigatórios são validados','Valores ausentes, inválidos e limites são tratados'],['Estrutura dos dados retornados','Resposta segue o formato esperado','Tipos, campos e valores são consistentes'],['Tratamento de erros','Erros informam o problema sem expor dados sensíveis','Falhas inesperadas têm resposta controlada'],['Integração entre serviços','Serviços comunicam sucesso e falha corretamente','Timeouts e indisponibilidade são tratados'],['Persistência de dados','Criação, consulta, alteração e remoção são consistentes','Repetição de solicitações não duplica dados indevidamente'],['Desempenho e estabilidade','Respostas mantêm tempo adequado','Solicitações concorrentes e repetidas são suportadas']],
+ desktop:[['Instalação e desinstalação','Instalação conclui e cria os atalhos esperados','Desinstalação remove os componentes previstos'],['Inicialização e encerramento','Aplicativo abre e encerra corretamente','Fechar e reabrir preserva o estado esperado'],['Interface e usabilidade','Ações principais são fáceis de localizar','Mensagens e estados são compreensíveis'],['Compatibilidade com sistemas operacionais','Fluxos principais funcionam nos sistemas suportados','Fontes, atalhos e recursos do sistema funcionam'],['Janelas e redimensionamento','Redimensionar mantém conteúdo acessível','Minimizar, maximizar e múltiplas janelas funcionam'],['Arquivos e permissões','Arquivos são lidos e gravados no local correto','Permissões negadas são comunicadas com clareza'],['Atualizações','Atualizar preserva configurações e dados esperados','Falhas de atualização podem ser recuperadas'],['Desempenho e estabilidade','Uso prolongado não degrada o desempenho','Falhas e encerramentos inesperados são tratados']]
+};
+const PROFILE_AREAS={web:['Autenticação e cadastro','Navegação e links','Formulários e validações','Responsividade','Compatibilidade entre navegadores','Interface e usabilidade','Acessibilidade','Desempenho e carregamento','Sessões e segurança','Comportamentos fora do comum','Outro'],mobile:['Instalação e atualização','Autenticação e cadastro','Permissões do dispositivo','Gestos e interações','Orientação e tela','Notificações','Conectividade e modo offline','Compatibilidade entre dispositivos','Desempenho e estabilidade','Segundo plano','Outro'],api:['Métodos HTTP e endpoints','Códigos de resposta','Autenticação e autorização','Validação de parâmetros','Estrutura dos dados retornados','Tratamento de erros','Integração entre serviços','Persistência de dados','Desempenho e estabilidade','Outro'],desktop:['Instalação e desinstalação','Inicialização e encerramento','Interface e usabilidade','Compatibilidade com sistemas operacionais','Janelas e redimensionamento','Arquivos e permissões','Atualizações','Desempenho e estabilidade','Outro']};
+const ENVIRONMENT_FIELDS={games:[['platform','Plataforma'],['device','Dispositivo'],['controller','Controle utilizado']],web:[['browser','Navegador'],['os','Sistema operacional'],['resolution','Resolução da tela'],['runtime','Ambiente de execução']],mobile:[['device','Dispositivo'],['os','Sistema operacional'],['appVersion','Versão do aplicativo'],['runtime','Ambiente de execução']],api:[['endpoint','Endpoint'],['method','Método HTTP'],['responseCode','Código de resposta'],['runtime','Ambiente de execução']],desktop:[['os','Sistema operacional'],['appVersion','Versão do aplicativo'],['runtime','Ambiente de execução']],custom:[]};
+let SECTIONS=GAME_SECTIONS;
+const GAME_AREAS=GAME_SECTIONS.map(s=>s.title).concat(['Outro']);let AREAS=GAME_AREAS;
 const KINDS={bug:'Bug',obs:'Observação',ideia:'Ideia',duvida:'Dúvida'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -344,17 +371,26 @@ let form={kind:'bug',repro:'',sev:'C'}, delArm=null, saveTimer=null;
 const LS='caderno-testes-personalizavel-v1'; const LEGACY='caderno-testes-personalizavel-legacy-v1';
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const defaultPeriod=()=>{const base=new Date();base.setHours(12,0,0,0);const offset=(base.getDay()+6)%7,start=new Date(base),end=new Date(base);start.setDate(base.getDate()-offset);end.setDate(start.getDate()+6);const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {start:iso(start),end:iso(end)}};
-let days={}, active=today(), weeks={}, period={...defaultPeriod(),old:false}, config={projectName:'',testerName:''};
+let days={}, active=today(), weeks={}, period={...defaultPeriod(),old:false}, config={projectName:'',testerName:'',profile:'games'};
 
 const originalTimes={};
 const recordUpdates={};
 function applyRecordUpdates(){for(const day of Object.values(days)){for(const n of day.notes||[]){if(recordUpdates[n.id])Object.assign(n,recordUpdates[n.id])}}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function profileKey(){return PROFILE_LABELS[config.profile]?config.profile:'games'}
+function noteProfile(n){if(PROFILE_LABELS[n.profile])return n.profile;const area=String(n.area||'').trim(),profiles=['games','web','mobile','api','desktop','custom'],matches=profiles.filter(key=>(key==='games'?GAME_AREAS:key==='custom'?(config.customChecklist||[]).map(c=>String(c.title||'').trim()):PROFILE_AREAS[key]).includes(area));if(matches.length===1)return matches[0];const env=Object.keys(n.environment||{});if(env.some(k=>k==='browser'||k==='resolution'))return 'web';if(env.some(k=>k==='endpoint'||k==='method'||k==='responseCode'))return 'api';if(env.some(k=>k==='platform'||k==='controller'))return 'games';return 'games'}
+function notesForProfile(records,profile=profileKey()){return records.filter(n=>noteProfile(n)===profile)}
+function activeSections(){const key=profileKey();if(key==='games')return GAME_SECTIONS;if(key==='custom'){const categories=config.customChecklist||[];return categories.map((c,i)=>({id:'custom-'+(c.id||i),title:String(c.title||'Categoria '+(i+1)),hint:'',items:(c.items||[]).map((it,j)=>[String(it.id||'custom-'+i+'-'+j),String(it.text||'')]).filter(it=>it[1].trim())}))}return PROFILE_MODELS[key].map((row,i)=>({id:key+'-'+i,title:row[0],hint:'',items:row.slice(1).map((text,j)=>[key+'-'+i+'-'+j,text])}))}
+function setActiveProfile(){const key=profileKey();config.profile=key;SECTIONS=activeSections();AREAS=key==='games'?GAME_AREAS:key==='custom'?(config.customChecklist||[]).map((c,i)=>String(c.title||'').trim()||'Categoria '+(i+1)).concat(['Outro']):(PROFILE_AREAS[key]||[]);S.checksByProfile=S.checksByProfile||{games:S.checks||{}};S.checksByProfile.games=S.checksByProfile.games||S.checks||{};S.checksByProfile[key]=S.checksByProfile[key]||{};S.checks=S.checksByProfile[key];days[active]={S,notes}}
+function environmentFields(){return ENVIRONMENT_FIELDS[profileKey()]||[]}
+function recordCount(){return Object.values(days).reduce((n,d)=>n+(d.notes||[]).length+Object.values(d.S?.checksByProfile||{games:d.S?.checks||{}}).reduce((sum,checks)=>sum+Object.values(checks||{}).filter(Boolean).length,0),0)}
+function renderCustomEditor(){const el=$('#custom-editor');if(profileKey()!=='custom'){el.hidden=true;el.innerHTML='';return}el.hidden=false;config.customChecklist=config.customChecklist||[];el.innerHTML='<h3 style="margin:14px 0 8px">Meu checklist</h3><p class="intro">Crie categorias e adicione os itens que deseja verificar.</p>'+config.customChecklist.map((c,i)=>`<div class="nc" style="margin-top:10px"><label class="f">Categoria<input type="text" data-custom="title" data-ci="${i}" value="${esc(c.title||'')}"></label><div style="display:flex;flex-direction:column;gap:8px">${(c.items||[]).map((it,j)=>`<div class="row"><label class="f">Item do checklist<input type="text" data-custom="item" data-ci="${i}" data-ii="${j}" value="${esc(it.text||'')}"></label><button type="button" class="btn ghost sm" data-custom-action="remove-item" data-ci="${i}" data-ii="${j}">Remover item</button></div>`).join('')}</div><div class="actions"><button type="button" class="btn ghost sm" data-custom-action="add-item" data-ci="${i}">Adicionar item</button><button type="button" class="btn ghost sm" data-custom-action="remove-category" data-ci="${i}">Remover categoria</button></div></div>`).join('')+'<div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-custom-action="add-category">Adicionar categoria</button></div>'}
 function blankDay(){return {S:{checks:{},meta:{input:''}},notes:[]}}
 function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.days&&typeof j.days==='object'){days=j.days;active=j.active;weeks=j.weeks||{};period=j.period||period;config={...config,...(j.config||{})}}}catch(e){days={};weeks={}}if(!days||typeof days!=='object')days={};if(!days[active]){active=today();if(!days[active])days[active]=blankDay()}S=days[active].S||blankDay().S;notes=Array.isArray(days[active].notes)?days[active].notes:[];days[active]={S,notes}}
 function lsSave(){days[active]={S,notes};try{localStorage.setItem(LS,JSON.stringify({days,active,weeks,period,config}));setStatus()}catch(e){$('#status').lastElementChild.textContent='Não foi possível salvar neste navegador'}}
 function projectName(){return String(config.projectName||'').trim()||'Projeto sem nome'}
 function projectSlug(){return projectName().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'Projeto'}
-function renderConfig(){const configured=String(config.projectName||'').trim();$('#app-title').textContent=configured||'Caderno de Testes';$('#app-subtitle').textContent=configured?'Caderno de testes personalizável':'Modelo personalizável';$('#cfg-project').value=config.projectName||'';$('#cfg-tester').value=config.testerName||'';document.title=(configured?configured+' · ':'')+'Caderno de Testes'}
+function renderConfig(){setActiveProfile();const configured=String(config.projectName||'').trim();$('#app-title').textContent=configured||'Caderno de Testes';$('#app-subtitle').textContent=configured?'Caderno de QA':'Modelo de QA';$('#header-profile').textContent=PROFILE_LABELS[profileKey()];$('#cfg-project').value=config.projectName||'';$('#cfg-tester').value=config.testerName||'';$('#cfg-profile').value=profileKey();$('#check-intro').innerHTML=profileKey()==='games'?'Abra uma seção e vá marcando enquanto joga. <b>✓</b> funcionou, <b>✕</b> deu problema (abre uma anotação já preenchida), <b>–</b> não testei. Toque de novo no botão para desmarcar.':'Abra uma seção e vá marcando durante o teste. <b>✓</b> funcionou, <b>✕</b> deu problema (abre uma anotação já preenchida), <b>–</b> não testei. Toque de novo no botão para desmarcar.';renderCustomEditor();document.title=(configured?configured+' · ':'')+'Caderno de QA'}
 function setStatus(){
   const el=$('#status');el.className='status '+(mode==='cloud'?'on':mode==='local'?'local':'');
   el.lastElementChild.textContent=mode==='cloud'?'salvo automaticamente':mode==='local'?'salvo só neste navegador':'conectando…';
@@ -364,6 +400,7 @@ function saveState(){
   else lsSave();
 }
 function saveNote(n){
+  if(!PROFILE_LABELS[n.profile])n.profile=editId?noteProfile(notes.find(x=>x.id===n.id)||n):profileKey();
   const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n;else notes.push(n);
   notes.sort((a,b)=>a.ts-b.ts);
   if(mode==='cloud'&&notesCol){notesCol.doc(n.id).set(n).catch(()=>{mode='local';setStatus();lsSave()})}else lsSave();
@@ -387,7 +424,7 @@ function renderChecklist(){
     if(!vis.length)return '';
     const lis=vis.map(it=>{
       const v=S.checks[it[0]]||'';
-      const b=(val,lab,ch)=>`<button type="button" data-a="chk" data-id="${it[0]}" data-v="${val}" aria-pressed="${v===val}" aria-label="${lab}" title="${lab}">${ch}</button>`;
+      const b=(val,lab,ch)=>`<button type="button" data-a="chk" data-id="${esc(it[0])}" data-v="${val}" aria-pressed="${v===val}" aria-label="${lab}" title="${lab}">${ch}</button>`;
       return `<li class="it ${v}"><span class="tx">${esc(it[1])}</span><span class="seg">${b('ok','Funcionou','✓')}${b('fail','Deu problema','✕')}${b('na','Não testei','–')}</span></li>`;
     }).join('');
     return `<details class="sec" data-id="${sec.id}"${(openSec.has(sec.id)||cfilter!=='all')?' open':''}>
@@ -395,20 +432,20 @@ function renderChecklist(){
       ${sec.hint?`<p class="hint">${esc(sec.hint)}</p>`:''}<ul class="items">${lis}</ul></details>`;
   }).join('');
   $('#checklist').innerHTML=html||`<div class="empty"><b>Nada por aqui</b>Nenhum item neste filtro.</div>`;
-  const all=SECTIONS.reduce((a,s)=>a+s.items.length,0),dn=Object.keys(S.checks).filter(k=>S.checks[k]).length;
-  $('#n-check').textContent=Math.round(dn/all*100)+'%';
+  const all=SECTIONS.reduce((a,s)=>a+s.items.length,0),dn=SECTIONS.reduce((a,s)=>a+s.items.filter(it=>S.checks[it[0]]).length,0);
+  $('#n-check').textContent=(all?Math.round(dn/all*100):0)+'%';
 }
 
 /* ---------- Anotações ---------- */
 function fmt(ts){if(!ts)return "Data original não informada";try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Fortaleza'})}catch(e){return ''}}
-function bugNum(id){return notes.filter(n=>n.kind==='bug').findIndex(n=>n.id===id)+1}
+function bugNum(id){const all=Object.values(days).flatMap(d=>d.notes||[]).filter(n=>n.kind==='bug').sort((a,b)=>(a.ts||0)-(b.ts||0));return all.findIndex(n=>n.id===id)+1}
 function repLabel(r){return r==='sim'?'Sim':r==='nao'?'Não':r==='parcial'?'Parcialmente':'Ainda não tentei'}
 function evidenceUrl(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'||u.protocol==='http:'?u.href:''}catch(e){return ''}}
 function renderNotes(){
-  const list=notes.filter(n=>nfilter==='all'||n.kind===nfilter).slice().reverse();
-  $('#n-notes').textContent=notes.length;
+  const profileNotes=notesForProfile(notes),list=profileNotes.filter(n=>nfilter==='all'||n.kind===nfilter).slice().reverse();
+  $('#n-notes').textContent=profileNotes.length;
   if(!list.length){
-    $('#nlist').innerHTML=`<li class="empty"><b>${notes.length?'Nada neste filtro':'Nenhuma anotação ainda'}</b>${notes.length?'Troque o filtro acima.':'Marque ✕ em um item do checklist ou use o formulário acima assim que algo acontecer.'}</li>`;return;
+    $('#nlist').innerHTML=`<li class="empty"><b>${profileNotes.length?'Nada neste filtro':'Nenhuma anotação neste perfil'}</b>${profileNotes.length?'Troque o filtro acima.':'Registros de outros perfis ficam separados.'}</li>`;return;
   }
   $('#nlist').innerHTML=list.map(n=>{
     const num=n.kind==='bug'?bugNum(n.id):0;
@@ -417,6 +454,8 @@ function renderNotes(){
     return `<li class="nc"><div class="h">${num?`<span class="badge k">Problema ${num}</span>`:`<span class="badge k">${esc(KINDS[n.kind]||'Nota')}</span>`}${n.kind==='bug'&&n.sev?`<span class="badge ${esc(n.sev)}">Gravidade ${esc(n.sev)}</span>`:''}${n.area?`<span>${esc(n.area)}</span>`:''}<span>· ${fmt(n.ts)}</span></div>
       <p>${esc(n.text)}</p>
       ${n.where?`<div class="sub">Onde: ${esc(n.where)}</div>`:''}
+      ${n.layer?`<div class="sub">Camada técnica: ${esc(n.layer)}</div>`:''}
+      ${n.environment&&Object.values(n.environment).some(Boolean)?`<div class="sub">Ambiente: ${Object.entries(n.environment).filter(([,v])=>v).map(([k,v])=>esc((ENVIRONMENT_FIELDS.games.concat(ENVIRONMENT_FIELDS.web,ENVIRONMENT_FIELDS.mobile,ENVIRONMENT_FIELDS.api,ENVIRONMENT_FIELDS.desktop).find(f=>f[0]===k)||[k,k])[1]+': '+v)).join(' · ')}</div>`:''}
       ${n.steps?`<div class="sub" style="white-space:pre-wrap">Passos:\n${esc(n.steps)}</div>`:''}
       ${n.expected?`<div class="sub">Esperado: ${esc(n.expected)}</div>`:''}
       <div class="sub">${n.kind==='bug'?`Repetiu: ${repLabel(n.repro)} · `:''}${n.evidence?`Print/vídeo: sim (${esc(n.evidenceFile||(num?`problema-${num}`:'arquivo informado'))})`:''}</div>
@@ -433,13 +472,16 @@ function syncForm(){
   $('#f-save').textContent=editId?'Salvar alterações':'Salvar anotação';
   $('#f-cancel').hidden=!editId;
 }
+function renderEnvironmentFields(values={},includeKeys=[]){const defs=environmentFields(),keys=[...new Set([...defs.map(f=>f[0]),...includeKeys])];$('#environment-fields').innerHTML=keys.map(key=>{const label=defs.find(f=>f[0]===key)?.[1]||Object.values(ENVIRONMENT_FIELDS).flat().find(f=>f[0]===key)?.[1]||key;return `<label class="f">${esc(label)}<input type="text" data-env="${esc(key)}" value="${esc(values[key]||'')}"></label>`}).join('');$('#environment-wrap').hidden=!keys.length}
 function resetForm(){
   editId=null;form={kind:'bug',repro:'',sev:'C'};
   ['f-text','f-where','f-steps','f-exp','f-link'].forEach(i=>$('#'+i).value='');
-  $('#f-ev').checked=false;$('#f-area').value=AREAS[0];syncForm();
+  $('#f-layer').value='';$('#environment-wrap').open=false;renderEnvironmentFields();
+  $('#f-ev').checked=false;renderAreaOptions();syncForm();
 }
+function renderAreaOptions(selected=''){const current=AREAS.includes(selected)?selected:AREAS[0]||'Outro';const extra=selected&&!AREAS.includes(selected)?`<option selected>${esc(selected)}</option>`:'';$('#f-area').innerHTML=extra+AREAS.map(a=>`<option ${a===current?'selected':''}>${esc(a)}</option>`).join('')}
 function prefill(area,where){
-  resetForm();$('#f-area').value=area;$('#f-where').value=where;form.kind='bug';syncForm();
+  resetForm();renderAreaOptions(area);$('#f-where').value=where;form.kind='bug';syncForm();
 }
 
 /* ---------- Resumo ---------- */
@@ -449,19 +491,22 @@ function reportText(records=notes,compact=false){
     t+='== PROBLEMAS ==\n';
     if(!bugs.length)t+='(nenhum registrado)\n';
     bugs.forEach((n,i)=>{
-      t+=`\nProblema ${i+1} · Gravidade ${n.sev||'?'}${n.area?' · '+n.area:''}\nO que aconteceu: ${n.text}\n`;
-      if(n.where||!compact)t+=`Onde e o que fazia: ${n.where||'—'}\n`;
-      if(n.repro||!compact)t+=`Repetiu: ${repLabel(n.repro)}\n`;
-      if(n.evidence||!compact)t+=`Print ou vídeo: ${n.evidence?`Sim (${n.evidenceFile||`problema-${i+1}`})`:'Não'}\n`;
-      if(n.evidenceLink||!compact)t+=`Link da evidência: ${n.evidenceLink||'—'}\n`;
+      const num=bugNum(n.id)||i+1;
+      t+=`\nProblema ${num} · Gravidade ${n.sev||'?'}${n.area?' · Área funcional: '+n.area:''}\nO que aconteceu: ${n.text}\n`;
+      if(n.layer)t+=`Camada técnica: ${n.layer}\n`;
+      if(n.where)t+=`Onde e o que fazia: ${n.where}\n`;
+      if(n.repro)t+=`Repetiu: ${repLabel(n.repro)}\n`;
+      if(n.evidence||n.evidenceFile)t+=`Print ou vídeo: ${n.evidence?`Sim (${n.evidenceFile||`problema-${num}`})`:'Arquivo informado ('+n.evidenceFile+')'}\n`;
+      if(n.evidenceLink)t+=`Link da evidência: ${n.evidenceLink}\n`;
       if(n.steps)t+=`Passos:\n${n.steps}\n`;
       if(n.expected)t+=`Esperado: ${n.expected}\n`;
+      const env=Object.entries(n.environment||{}).filter(([,v])=>String(v||'').trim());if(env.length)t+=`Ambiente: ${env.map(([k,v])=>{const label=Object.values(ENVIRONMENT_FIELDS).flat().find(f=>f[0]===k)?.[1]||k;return label+': '+v}).join(' · ')}\n`;
     });
   }
   [['obs','OBSERVAÇÕES'],['ideia','IDEIAS E PEDIDOS'],['duvida','DÚVIDAS']].forEach(k=>{
     const l=records.filter(n=>n.kind===k[0]);if(!l.length)return;
     if(t&&!t.endsWith('\n\n'))t+='\n';
-    t+=`== ${k[1]} ==\n`;l.forEach(n=>{t+=`- ${n.area?'['+n.area+'] ':''}${n.text}${n.where?' ('+n.where+')':''}\n`;if(n.evidence)t+=`  Print ou vídeo: sim${n.evidenceFile?' ('+n.evidenceFile+')':''}\n`;if(n.evidenceLink)t+=`  Link da evidência: ${n.evidenceLink}\n`});
+    t+=`== ${k[1]} ==\n`;l.forEach(n=>{t+=`- ${n.area?'[Área funcional: '+n.area+'] ':''}${n.text}${n.where?' ('+n.where+')':''}\n`;if(n.layer)t+=`  Camada técnica: ${n.layer}\n`;const env=Object.entries(n.environment||{}).filter(([,v])=>String(v||'').trim());if(env.length)t+=`  Ambiente: ${env.map(([key,v])=>(Object.values(ENVIRONMENT_FIELDS).flat().find(f=>f[0]===key)?.[1]||key)+': '+v).join(' · ')}\n`;if(n.evidence||n.evidenceFile)t+=`  Print ou vídeo: ${n.evidence?'sim':'arquivo informado'}${n.evidenceFile?' ('+n.evidenceFile+')':''}\n`;if(n.evidenceLink)t+=`  Link da evidência: ${n.evidenceLink}\n`});
   });
   return t.trimEnd();
 }
@@ -471,7 +516,7 @@ function renderSummary(){
   $('#report').value=weeklyText();
 }
 function renderMeta(){
-  [['m-input','input'],['m-hours','hours']].forEach(p=>{const e=$('#'+p[0]);if(document.activeElement!==e)e.value=(S.meta||{})[p[1]]||''});
+  [['m-input','input'],['m-hours','hours']].forEach(p=>{const e=$('#'+p[0]);if(document.activeElement!==e)e.value=profileMeta()[p[1]]||''});
 }
 function renderAll(){renderConfig();renderChecklist();renderNotes();renderSummary();renderMeta();setStatus()}
 
@@ -485,7 +530,8 @@ function go(t){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
-  if(a==='tab')go(b.dataset.t);
+  if(a==='settings')$('#project-settings').showModal();
+  else if(a==='tab')go(b.dataset.t);
   else if(a==='cf'){cfilter=v;document.querySelectorAll('#cfilter .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));renderChecklist()}
   else if(a==='nf'){nfilter=v;document.querySelectorAll('#nfilter .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));renderNotes()}
   else if(a==='chk'){
@@ -505,7 +551,7 @@ document.addEventListener('click',e=>{
     const n=notes.find(x=>x.id===id);if(!n)return;
     editId=id;form={kind:n.kind,repro:n.repro||'',sev:n.sev||'C'};
     $('#f-text').value=n.text||'';$('#f-where').value=n.where||'';$('#f-steps').value=n.steps||'';$('#f-exp').value=n.expected||'';$('#f-link').value=n.evidenceLink||'';
-    $('#f-area').value=n.area||AREAS[0];$('#f-ev').checked=!!n.evidence;$('#more').open=!!(n.steps||n.expected);
+    renderAreaOptions(n.area||'');$('#f-layer').value=n.layer||'';renderEnvironmentFields(n.environment||{},Object.keys(n.environment||{}));$('#f-ev').checked=!!n.evidence;$('#more').open=!!(n.steps||n.expected);
     syncForm();$('#formcard').scrollIntoView({behavior:'smooth',block:'start'});
   }
   else if(a==='del'){
@@ -526,14 +572,21 @@ $('#nf').addEventListener('submit',e=>{
   if(!text){$('#f-msg').textContent='';$('#f-text').focus();$('#f-text').placeholder='Escreva o que aconteceu antes de salvar.';return}
   const old=editId?notes.find(x=>x.id===editId):null;
   const bug=form.kind==='bug';
-  saveNote({id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:old?old.ts:Date.now(),kind:form.kind,text:text,where:$('#f-where').value.trim(),area:$('#f-area').value,
-    sev:bug?form.sev:'',repro:bug?form.repro:'',steps:bug?$('#f-steps').value.trim():'',expected:bug?$('#f-exp').value.trim():'',evidence:$('#f-ev').checked,evidenceFile:old?.evidenceFile||'',evidenceLink:$('#f-link').value.trim()});
+  const environment={...(old?.environment||{})};document.querySelectorAll('#environment-fields [data-env]').forEach(el=>{environment[el.dataset.env]=el.value.trim()});
+  saveNote({id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:old?old.ts:Date.now(),kind:form.kind,text:text,where:$('#f-where').value.trim(),area:$('#f-area').value,layer:$('#f-layer').value,
+    environment,sev:bug?form.sev:'',repro:bug?form.repro:'',steps:bug?$('#f-steps').value.trim():'',expected:bug?$('#f-exp').value.trim():'',evidence:$('#f-ev').checked,evidenceFile:old?.evidenceFile||'',evidenceLink:$('#f-link').value.trim()});
   const was=!!editId;resetForm();$('#f-msg').textContent=was?'Alterações salvas.':'Anotação salva.';setTimeout(()=>$('#f-msg').textContent='',2500);
 });
 $('#f-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#nf').requestSubmit()});
-[['m-input','input'],['m-hours','hours']].forEach(p=>{$('#'+p[0]).addEventListener('change',e=>{S.meta=S.meta||{};S.meta[p[1]]=e.target.value.trim();saveState();renderSummary()})});
+[['m-input','input'],['m-hours','hours']].forEach(p=>{$('#'+p[0]).addEventListener('change',e=>{profileMeta()[p[1]]=e.target.value.trim();saveState();renderSummary()})});
 
-const aspects=['Experiência geral','Jogabilidade e mecânicas','Mundo, fases e progressão','História e diálogos','Dublagem, músicas e sons','Visual (arte, animações, efeitos)','Controles e resposta dos comandos','Clareza do que fazer (tutoriais e objetivos)'];
+const PROFILE_ASPECTS={games:['Experiência geral','Jogabilidade e mecânicas','Mundo, fases e progressão','História e diálogos','Dublagem, músicas e sons','Visual (arte, animações, efeitos)','Controles e resposta dos comandos','Clareza do que fazer (tutoriais e objetivos)'],web:['Autenticação e cadastro','Navegação e links','Formulários e validações','Responsividade e compatibilidade','Interface e acessibilidade','Sessões e segurança','Desempenho e carregamento','Comportamentos fora do comum'],mobile:['Instalação e atualização','Autenticação e cadastro','Permissões e recursos do dispositivo','Gestos e interações','Orientação e compatibilidade','Notificações e conectividade','Desempenho e estabilidade','Segundo plano e interrupções'],api:['Endpoints e métodos HTTP','Códigos de resposta','Autenticação e autorização','Validação de parâmetros','Estrutura dos dados','Tratamento de erros','Integração entre serviços','Persistência e desempenho'],desktop:['Instalação e atualização','Inicialização e encerramento','Interface e usabilidade','Compatibilidade com sistemas operacionais','Janelas e redimensionamento','Arquivos e permissões','Atualizações','Desempenho e estabilidade'],custom:['Experiência geral','Fluxos e funcionalidades','Interface e usabilidade','Compatibilidade','Dados e integrações','Segurança','Desempenho e estabilidade','Comportamentos fora do comum']};
+function activeAspects(){return PROFILE_ASPECTS[profileKey()]||PROFILE_ASPECTS.custom}
+function weeklyReportData(w=weekData()){if(profileKey()==='games')return w;w.profileReports=w.profileReports||{};return w.profileReports[profileKey()]||(w.profileReports[profileKey()]={})}
+function weeklyRatings(w=weekData()){if(profileKey()==='games')return w;w.aspectRatingsByProfile=w.aspectRatingsByProfile||{};return w.aspectRatingsByProfile[profileKey()]||(w.aspectRatingsByProfile[profileKey()]={})}
+function profileMeta(state=S,key=profileKey()){if(key==='games')return state.meta||(state.meta={input:'',hours:''});state.metaByProfile=state.metaByProfile||{};return state.metaByProfile[key]||(state.metaByProfile[key]={input:'',hours:''})}
+const PROFILE_ASPECT_AREAS={games:[['Sua experiência'],['Jogabilidade e mecânicas'],['Mundo, fases e progressão','Salvar e carregar'],['História e diálogos'],['Dublagem, músicas e sons'],['Visual'],['Controles','Menus e opções','Desempenho e estabilidade'],['Tutorial e clareza']],web:[['Autenticação e cadastro'],['Navegação e links'],['Formulários e validações'],['Responsividade','Compatibilidade entre navegadores'],['Interface e usabilidade','Acessibilidade'],['Sessões e segurança'],['Desempenho e carregamento'],['Comportamentos fora do comum']],mobile:[['Instalação e atualização'],['Autenticação e cadastro'],['Permissões do dispositivo'],['Gestos e interações'],['Orientação e tela','Compatibilidade entre dispositivos'],['Notificações','Conectividade e modo offline'],['Desempenho e estabilidade'],['Segundo plano']],api:[['Métodos HTTP e endpoints'],['Códigos de resposta'],['Autenticação e autorização'],['Validação de parâmetros'],['Estrutura dos dados retornados'],['Tratamento de erros'],['Integração entre serviços'],['Persistência de dados','Desempenho e estabilidade']],desktop:[['Instalação e desinstalação','Atualizações'],['Inicialização e encerramento'],['Interface e usabilidade'],['Compatibilidade com sistemas operacionais'],['Janelas e redimensionamento'],['Arquivos e permissões'],['Atualizações'],['Desempenho e estabilidade']],custom:[]};
+function weeklyFieldLabel(key,label){if(key==='continue'&&profileKey()!=='games')return profileKey()==='custom'?'Teve vontade de continuar usando o projeto? Por quê?':'Teve vontade de continuar usando o produto? Por quê?';if(key!=='newgame')return label;return ({games:label,web:'Testou uma nova versão, ambiente ou fluxo nesta semana?',mobile:'Testou uma nova versão ou dispositivo nesta semana?',api:'Testou uma nova versão ou ambiente nesta semana?',desktop:'Testou uma nova versão ou sistema operacional nesta semana?',custom:'Houve mudança de escopo ou versão nesta semana?'})[profileKey()]||label}
 const reportTypes={partial:'Relatório parcial — Testes em andamento',weekly:'Relatório semanal — Testes finalizados'};
 const scoreLabels={'1':'Muito ruim','2':'Ruim','3':'Regular','4':'Bom','5':'Excelente'};
 const partialLabels={progress:'Até onde chegou nos testes',newgame:'Começou um novo ciclo, sessão ou versão durante os testes?',summary:'Resumo dos testes',score:'Nota geral dos testes',difficulty:'Dificuldade durante os testes'};
@@ -541,12 +594,13 @@ const evidenceFolder='';
 const fields=[['name','Nome do testador','input'],['progress','Até onde chegou nos testes','input'],['newgame','Começou um novo ciclo, sessão ou versão nesta semana?',['Sim','Não, continuei o anterior']],['summary','Resumo da semana','textarea'],['score','Nota geral da semana',['1','2','3','4','5']],['difficulty','Dificuldade nesta semana',['Fácil demais','Na medida','Difícil demais']],['hard','Onde ficou fácil ou difícil demais?','textarea'],['liked','O que mais gostou?','textarea'],['annoyed','O que mais incomodou, cansou ou irritou?','textarea'],['lost','Ficou perdido ou sem saber o que fazer? Onde?','textarea'],['wanted','O que quis fazer e o projeto não permitiu, ou esperava que existisse?','textarea'],['continue','Teve vontade de continuar? Por quê?','textarea'],['suggest','Sugestões e comentários livres','textarea'],['recommend','Recomendaria o projeto a outra pessoa hoje?',['Sim','Talvez','Não']],['missing','O que falta para a resposta ser Sim (ou continuar sendo)?','textarea']];
 function weekKey(){return period.start+'|'+period.end}
 function weekData(){return weeks[weekKey()]||(weeks[weekKey()]={})}
+function partialData(){if(profileKey()!=='games'){weeks.partialSessionsByProfileDay=weeks.partialSessionsByProfileDay||{};weeks.partialSessionsByProfileDay[active]=weeks.partialSessionsByProfileDay[active]||{};const sessions=weeks.partialSessionsByProfileDay[active];return sessions[profileKey()]||(sessions[profileKey()]={name:String(config.testerName||'').trim()})}weeks.partialSessionsByDay=weeks.partialSessionsByDay||{};if(!weeks.partialSessionsByDay[active]){const p={name:String(config.testerName||'').trim()};if(!weeks.partialSessionsMigrated){const w=weekData();for(const k of ['progress','newgame','summary','score','difficulty'])if(w[k])p[k]=w[k];if(!p.name&&w.name)p.name=w.name;weeks.partialSessionsMigrated=true}weeks.partialSessionsByDay[active]=p}return weeks.partialSessionsByDay[active]}
 function selectedDays(){days[active]={S,notes};return Object.keys(days).filter(d=>d==='legacy'?period.old:(!period.start||d>=period.start)&&(!period.end||d<=period.end)).sort()}
 function dayHasTests(d){const day=days[d];return !!day&&((day.notes||[]).length||Object.keys(day.S?.checks||{}).length||String(day.S?.meta?.hours||'').trim())}
 function partialDays(){const limit=today();return selectedDays().filter(d=>d!=='legacy'&&d<=limit&&dayHasTests(d))}
-function reportDays(partial){const dated=partial?partialDays():selectedDays().filter(d=>d!=='legacy');return period.old&&days.legacy?[...dated,'legacy']:dated}
-function weekNotes(ds=selectedDays()){return ds.flatMap(d=>days[d]?.notes||[])}
-function hoursFor(ds){let total=0,has=false;for(const d of ds){if(d==='legacy')continue;const v=String(days[d]?.S?.meta?.hours||'').trim();const n=Number(v.replace(',','.'));if(v&&Number.isFinite(n)&&n>=0){total+=n;has=true}}return has?String(Math.round(total*100)/100).replace('.',','):''}
+function reportDays(partial){if(partial)return days[active]?[active]:[];const dated=selectedDays().filter(d=>d!=='legacy');return period.old&&days.legacy?[...dated,'legacy']:dated}
+function weekNotes(ds=selectedDays()){return notesForProfile(ds.flatMap(d=>days[d]?.notes||[]))}
+function hoursFor(ds){let total=0,has=false;for(const d of ds){if(d==='legacy')continue;const v=String(profileMeta(days[d]?.S||{},profileKey()).hours||'').trim();const n=Number(v.replace(',','.'));if(v&&Number.isFinite(n)&&n>=0){total+=n;has=true}}return has?String(Math.round(total*100)/100).replace('.',','):''}
 function hoursTotal(){return hoursFor(selectedDays())||'—'}
 function formatBrDate(d){return /^\d{4}-\d{2}-\d{2}$/.test(d)?d.split('-').reverse().join('/'):d}
 function scoreText(value){const v=String(value||'');return scoreLabels[v]?v+'/5 — '+scoreLabels[v]:'Não avaliado'}
@@ -554,27 +608,33 @@ function scoreOptions(value){const v=String(value||'');return `<option value="" 
 function testedPeriod(ds){if(!ds.length)return '';return ds.length===1?formatBrDate(ds[0]):formatBrDate(ds[0])+' até '+formatBrDate(ds[ds.length-1])}
 function addReportSection(sections,title,lines){const body=Array.isArray(lines)?lines.filter(Boolean).join('\n'):String(lines||'').trim();if(body)sections.push([title,body])}
 function partialReport(w){
-  const dated=partialDays(),ds=reportDays(true),records=weekNotes(ds),hours=hoursFor(dated),inputs=[...new Set(dated.map(d=>days[d]?.S?.meta?.input).filter(Boolean))];
+  const p=partialData(),dated=days[active]?[active]:[],ds=reportDays(true),records=weekNotes(ds),hours=hoursFor(dated),inputs=[...new Set(dated.map(d=>profileMeta(days[d]?.S||{},profileKey()).input).filter(Boolean))];
   const sections=[],ident=[];
-  if(w.name)ident.push('Nome: '+w.name);
+  if(String(config.testerName||'').trim())ident.push('Nome: '+String(config.testerName).trim());
   if(dated.length)ident.push('Período testado: '+testedPeriod(dated));
   if(hours)ident.push('Horas registradas no período: '+hours);
   if(inputs.length)ident.push('Como testou: '+inputs.join(', '));
-  if(w.progress)ident.push('Até onde chegou nos testes: '+w.progress);
-  if(w.newgame)ident.push('Novo ciclo, sessão ou versão: '+w.newgame);
+  if(p.progress)ident.push('Até onde chegou nos testes: '+p.progress);
+  if(p.newgame)ident.push(weeklyFieldLabel('newgame','Começou um novo ciclo, sessão ou versão?')+': '+p.newgame);
   addReportSection(sections,'IDENTIFICAÇÃO',ident);
-  addReportSection(sections,'RESUMO DOS TESTES',w.summary);
+  addReportSection(sections,'RESUMO DOS TESTES',p.summary);
   if(records.length)addReportSection(sections,'PROBLEMAS E ANOTAÇÕES',reportText(records,true));
-  let t=projectName()+' · '+reportTypes.partial+'\n\n';
+  let t=projectName()+' · '+reportTypes.partial+'\nPerfil de testes: '+PROFILE_LABELS[profileKey()]+'\n\n';
   sections.forEach((s,i)=>{t+=(i+1)+'. '+s[0]+'\n'+s[1]+'\n\n'});
   return t;
 }
 function fullWeeklyReport(w){
-  const ds=selectedDays(),records=weekNotes(ds),inputs=[...new Set(ds.map(d=>days[d]?.S?.meta?.input).filter(Boolean))];
-  let t=projectName()+' · '+reportTypes.weekly+'\n\n1. IDENTIFICAÇÃO\nNome: '+(w.name||'—')+'\nSemana: '+formatBrDate(period.start||'—')+' até '+formatBrDate(period.end||'—')+'\nHoras registradas: '+hoursTotal()+'\nComo testou: '+(inputs.join(', ')||'—')+'\nAté onde chegou: '+(w.progress||'—')+'\nNovo ciclo, sessão ou versão: '+(w.newgame||'—')+'\n\n2. RESUMO DA SEMANA\n'+(w.summary||'—')+'\nNota geral: '+scoreText(w.score)+'\n\n3. PROBLEMAS E ANOTAÇÕES\n'+reportText(records,false)+'\n\n4. SUA AVALIAÇÃO\n';
-  aspects.forEach((a,i)=>{t+=a+': '+scoreText(w['r'+i])+(w['c'+i]?' · '+w['c'+i]:'')+'\n'});t+='Dificuldade: '+(w.difficulty||'—')+'\nOnde: '+(w.hard||'—')+'\n\n5. SUA EXPERIÊNCIA\n';fields.slice(7,12).forEach(([k,l])=>t+=l+'\n'+(w[k]||'—')+'\n');t+='\n6. SUGESTÕES E COMENTÁRIOS\n'+(w.suggest||'—')+'\n\n7. PARA FECHAR\nRecomendaria: '+(w.recommend||'—')+'\nO que falta: '+(w.missing||'—')+'\n';return t;
+  const ds=selectedDays(),records=weekNotes(ds),inputs=[...new Set(ds.map(d=>profileMeta(days[d]?.S||{},profileKey()).input).filter(Boolean))];
+  const identity=[['Nome',String(config.testerName||'').trim()],['Semana',formatBrDate(period.start||'—')+' até '+formatBrDate(period.end||'—')],['Horas registradas',hoursTotal()==='—'?'':hoursTotal()],['Como testou',inputs.join(', ')],['Até onde chegou',w.progress],[weeklyFieldLabel('newgame','Novo ciclo, sessão ou versão'),w.newgame]].filter(([,v])=>String(v||'').trim()).map(([k,v])=>k+': '+v);
+  let t=projectName()+' · '+reportTypes.weekly+'\nPerfil de testes: '+PROFILE_LABELS[profileKey()]+'\n\n1. IDENTIFICAÇÃO\n'+identity.join('\n');
+  const summary=[];if(w.summary)summary.push(w.summary);if(w.score)summary.push('Nota geral: '+scoreText(w.score));if(summary.length)t+='\n\n2. RESUMO DA SEMANA\n'+summary.join('\n');
+  t+='\n\n3. PROBLEMAS E ANOTAÇÕES\n'+reportText(records,false);
+  const ratingData=weeklyRatings(w),ratings=activeAspects().map((a,i)=>{const score=ratingData['r'+i],comment=ratingData['c'+i];return score||comment?a+': '+(score?scoreText(score):'')+(comment?(score?' · ':'')+comment:''):''}).filter(Boolean);if(w.difficulty)ratings.push('Dificuldade: '+w.difficulty);if(w.hard)ratings.push('Onde: '+w.hard);if(ratings.length)t+='\n\n4. SUA AVALIAÇÃO\n'+ratings.join('\n');
+  const experience=fields.slice(7,12).filter(([k])=>w[k]).map(([k,l])=>weeklyFieldLabel(k,l)+'\n'+w[k]);if(experience.length)t+='\n\n5. SUA EXPERIÊNCIA\n'+experience.join('\n');
+  if(w.suggest)t+='\n\n6. SUGESTÕES E COMENTÁRIOS\n'+w.suggest;
+  const closing=[];if(w.recommend)closing.push('Recomendaria: '+w.recommend);if(w.missing)closing.push('O que falta: '+w.missing);if(closing.length)t+='\n\n7. PARA FECHAR\n'+closing.join('\n');return t+'\n';
 }
-function weeklyText(){const w=weekData();return w.reportType==='partial'?partialReport(w):fullWeeklyReport(w)}
+function weeklyText(){const w=weekData();return w.reportType==='partial'?partialReport(partialData()):fullWeeklyReport(weeklyReportData(w))}
 const wordColors={blue:'2E4A6B',pale:'E8EEF5',gray:'808080',dark:'404040',border:'AAB8C8',link:'0563C1',white:'FFFFFF',black:'000000'};
 function wordRuns(value,options={}){const {TextRun}=window.docx;const lines=String(value??'').split(/\r?\n/),runs=[];lines.forEach((line,i)=>{if(i)runs.push(new TextRun({break:1,font:'Arial',size:21}));runs.push(new TextRun({text:line,font:'Arial',size:21,color:wordColors.black,...options}))});return runs}
 function wordParagraph(value='',options={}){const {Paragraph}=window.docx;return new Paragraph({spacing:{after:100,line:276},...options,children:options.children||wordRuns(value,options.run||{})})}
@@ -585,27 +645,27 @@ function wordCell(content,{fill,width,bold=false,color=wordColors.black,columnSp
 function wordInfoTable(rows){const {Table,TableRow,WidthType,TableLayoutType}=window.docx;return new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[3000,6638],layout:TableLayoutType.FIXED,rows:rows.map(([label,value])=>new TableRow({cantSplit:true,children:[wordCell(label,{fill:wordColors.pale,width:3000,bold:true}),wordCell(value,{width:6638})]}))})}
 function wordValueParagraph(value){return new window.docx.Paragraph({spacing:{before:50,after:50},children:wordRuns(value||'—',{size:20})})}
 function wordLinkParagraph(url,label){const link=wordLink(url,label);return new window.docx.Paragraph({spacing:{before:50,after:50},children:link?[link]:wordRuns('—',{size:20})})}
-function wordBugBlock(n,index,compact){const {Table,TableRow,WidthType,TableLayoutType,Paragraph,TextRun}=window.docx;const rows=[new TableRow({cantSplit:true,tableHeader:true,children:[wordCell([new Paragraph({spacing:{before:40,after:40},children:[new TextRun({text:'Problema '+index,font:'Arial',size:22,bold:true,color:wordColors.white})]})],{fill:wordColors.blue,columnSpan:2})]})];const add=(label,value,children)=>{if(compact&&!value&&!children)return;rows.push(new TableRow({cantSplit:true,children:[wordCell(label,{fill:wordColors.pale,width:2500,bold:true}),wordCell(children||String(value||'—'),{width:7138})]}))};add('Categoria',n.area);add('Gravidade',n.sev);add('Descrição',n.text);add('Contexto',n.where);add('Reprodutibilidade',n.repro?repLabel(n.repro):'');add('Passos de reprodução',n.steps);add('Resultado esperado',n.expected);if(n.evidenceFile)add('Arquivo da evidência',n.evidenceFile);const link=wordLink(n.evidenceLink,'Abrir evidência');if(link)add('Link da evidência',n.evidenceLink,[new Paragraph({spacing:{before:50,after:50},children:[link]})]);return new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[2500,7138],layout:TableLayoutType.FIXED,rows})}
-function wordNoteBlocks(records,label){const out=[];records.forEach((n,i)=>{out.push(new window.docx.Paragraph({keepNext:true,spacing:{before:i?170:0,after:60},children:[new window.docx.TextRun({text:label+' '+(i+1)+(n.area?' · '+n.area:''),font:'Arial',size:21,bold:true,color:wordColors.dark})]}));out.push(wordParagraph(n.text));if(n.where)out.push(wordParagraph('Contexto: '+n.where,{run:{size:20,color:wordColors.dark}}));const link=wordLink(n.evidenceLink,'Abrir evidência');if(link)out.push(new window.docx.Paragraph({spacing:{after:100},children:[link]}))});return out}
+function wordBugBlock(n,index,compact){const {Table,TableRow,WidthType,TableLayoutType,Paragraph,TextRun}=window.docx;const num=bugNum(n.id)||index;const rows=[new TableRow({cantSplit:true,tableHeader:true,children:[wordCell([new Paragraph({spacing:{before:40,after:40},children:[new TextRun({text:'Problema '+num,font:'Arial',size:22,bold:true,color:wordColors.white})]})],{fill:wordColors.blue,columnSpan:2})]})];const add=(label,value,children)=>{if(!String(value||'').trim()&&!children)return;rows.push(new TableRow({cantSplit:true,children:[wordCell(label,{fill:wordColors.pale,width:2500,bold:true}),wordCell(children||String(value||'—'),{width:7138})]}))};add('Área funcional',n.area);add('Camada técnica',n.layer);add('Gravidade',n.sev);add('Descrição',n.text);add('Contexto',n.where);add('Reprodutibilidade',n.repro?repLabel(n.repro):'');add('Passos de reprodução',n.steps);add('Resultado esperado',n.expected);if(n.evidence||n.evidenceFile)add('Evidência',n.evidence?'Print/vídeo informado':'Arquivo informado');if(n.evidenceFile)add('Arquivo da evidência',n.evidenceFile);const env=Object.entries(n.environment||{}).filter(([,v])=>String(v||'').trim());if(env.length)add('Ambiente',env.map(([k,v])=>(Object.values(ENVIRONMENT_FIELDS).flat().find(f=>f[0]===k)?.[1]||k)+': '+v).join(' · '));const link=wordLink(n.evidenceLink,'Abrir evidência');if(link)add('Link da evidência',n.evidenceLink,[new Paragraph({spacing:{before:50,after:50},children:[link]})]);return new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[2500,7138],layout:TableLayoutType.FIXED,rows})}
+function wordNoteBlocks(records,label){const out=[];records.forEach((n,i)=>{out.push(new window.docx.Paragraph({keepNext:true,spacing:{before:i?170:0,after:60},children:[new window.docx.TextRun({text:label+' '+(i+1)+(n.area?' · Área funcional: '+n.area:''),font:'Arial',size:21,bold:true,color:wordColors.dark})]}));out.push(wordParagraph(n.text));if(n.where)out.push(wordParagraph('Contexto: '+n.where,{run:{size:20,color:wordColors.dark}}));if(n.layer)out.push(wordParagraph('Camada técnica: '+n.layer,{run:{size:20,color:wordColors.dark}}));const env=Object.entries(n.environment||{}).filter(([,v])=>String(v||'').trim());if(env.length)out.push(wordParagraph('Ambiente: '+env.map(([k,v])=>(Object.values(ENVIRONMENT_FIELDS).flat().find(f=>f[0]===k)?.[1]||k)+': '+v).join(' · '),{run:{size:20,color:wordColors.dark}}));if(n.evidence||n.evidenceFile)out.push(wordParagraph(n.evidence?'Evidência: print/vídeo informado':'Evidência: arquivo informado',{run:{size:20,color:wordColors.dark}}));if(n.evidenceFile)out.push(wordParagraph('Arquivo da evidência: '+n.evidenceFile,{run:{size:20,color:wordColors.dark}}));const link=wordLink(n.evidenceLink,'Abrir evidência');if(link)out.push(new window.docx.Paragraph({spacing:{after:100},children:[link]}))});return out}
 function wordEvidenceFolder(){return null}
 function wordTitleBlock(typeLabel){const {Paragraph,TextRun,BorderStyle}=window.docx;return [new Paragraph({spacing:{after:40},children:[new TextRun({text:projectName(),font:'Arial',size:40,bold:true,color:wordColors.blue})]}),new Paragraph({spacing:{after:260},border:{bottom:{color:wordColors.blue,space:8,style:BorderStyle.SINGLE,size:8}},children:[new TextRun({text:typeLabel,font:'Arial',size:26,color:wordColors.dark})]})]}
 function wordFooter(typeLabel){const {Footer,Paragraph,TextRun,AlignmentType,PageNumber}=window.docx;return new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:projectName()+' · '+typeLabel+' · Página ',font:'Arial',size:16,color:wordColors.gray}),new TextRun({children:[PageNumber.CURRENT],font:'Arial',size:16,color:wordColors.gray})]})]})}
 function wordDocument(children,typeLabel){const {Document}=window.docx;return new Document({creator:'Caderno de Testes Personalizável',title:projectName()+' · '+typeLabel,description:'Relatório de testes exportado pelo caderno',styles:{default:{document:{run:{font:'Arial',size:21,color:wordColors.black},paragraph:{spacing:{after:100,line:276}}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134,header:708,footer:708}}},footers:{default:wordFooter(typeLabel)},children}]})}
-function wordIdentificationRows(w,partial,dated,inputs,hours){const rows=[];const add=(label,value,always=false)=>{if(always||String(value||'').trim())rows.push([label,value||'—'])};add('Nome do testador',w.name,!partial);add(partial?'Período testado':'Semana',partial?testedPeriod(dated):formatBrDate(period.start)+' até '+formatBrDate(period.end),true);add(partial?'Horas registradas no período':'Horas registradas na semana',hours,!partial);add('Como testou',inputs.join(', '),!partial);add('Até onde chegou nos testes',w.progress,!partial);add('Novo ciclo, sessão ou versão?',w.newgame,!partial);return rows}
-function buildPartialWord(w){const ds=reportDays(true),dated=partialDays(),records=weekNotes(ds),inputs=[...new Set(dated.map(d=>days[d]?.S?.meta?.input).filter(Boolean))],hours=hoursFor(dated),children=wordTitleBlock(reportTypes.partial);const addSection=(number,title,content)=>{if(!content.length)return;children.push(wordHeading(number,title),...content)};addSection(1,'Identificação',[wordInfoTable(wordIdentificationRows(w,true,dated,inputs,hours))]);if(w.summary)addSection(2,'Resumo dos testes',[wordParagraph(w.summary)]);const bugs=records.filter(n=>n.kind==='bug');if(bugs.length){const blocks=[];bugs.forEach((n,i)=>{if(i)blocks.push(wordParagraph('',{spacing:{after:100}}));blocks.push(wordBugBlock(n,i+1,true))});addSection(3,'Problemas encontrados',blocks)}const groups=[['obs',4,'Observações','Observação'],['ideia',5,'Ideias e pedidos','Ideia ou pedido'],['duvida',6,'Dúvidas','Dúvida']];groups.forEach(([kind,number,title,label])=>{const list=records.filter(n=>n.kind===kind);if(list.length)addSection(number,title,wordNoteBlocks(list,label))});return wordDocument(children,reportTypes.partial)}
-function buildWeeklyWord(w){const ds=reportDays(false),dated=selectedDays().filter(d=>d!=='legacy'),records=weekNotes(ds),inputs=[...new Set(dated.map(d=>days[d]?.S?.meta?.input).filter(Boolean))],children=wordTitleBlock(reportTypes.weekly);children.push(wordHeading(1,'Identificação'),wordInfoTable(wordIdentificationRows(w,false,dated,inputs,hoursFor(dated))));children.push(wordHeading(2,'Resumo da semana'),wordParagraph(w.summary||'—'),wordInfoTable([['Nota geral da semana',scoreText(w.score)]]));children.push(wordHeading(3,'Problemas e anotações'));const bugs=records.filter(n=>n.kind==='bug');if(bugs.length)bugs.forEach((n,i)=>{if(i)children.push(wordParagraph('',{spacing:{after:100}}));children.push(wordBugBlock(n,i+1,false))});else children.push(wordParagraph('Nenhum problema registrado.'));[['obs','Observações','Observação'],['ideia','Ideias e pedidos','Ideia ou pedido'],['duvida','Dúvidas','Dúvida']].forEach(([kind,title,label])=>{const list=records.filter(n=>n.kind===kind);if(list.length)children.push(wordSubheading(title),...wordNoteBlocks(list,label))});const {Table,TableRow,WidthType,TableLayoutType,Paragraph,TextRun}=window.docx;const header=new TableRow({cantSplit:true,tableHeader:true,children:[wordCell('Aspecto',{fill:wordColors.blue,width:3900,bold:true,color:wordColors.white}),wordCell('Nota',{fill:wordColors.blue,width:1900,bold:true,color:wordColors.white}),wordCell('Comentário',{fill:wordColors.blue,width:3838,bold:true,color:wordColors.white})]});const ratingRows=aspects.map((a,i)=>new TableRow({cantSplit:true,children:[wordCell(a,{fill:wordColors.pale,width:3900,bold:true}),wordCell(scoreText(w['r'+i]),{width:1900}),wordCell(w['c'+i]||'—',{width:3838})]}));children.push(wordHeading(4,'Sua avaliação'),wordParagraph('Escala: Não avaliado · 1 — Muito ruim · 2 — Ruim · 3 — Regular · 4 — Bom · 5 — Excelente.',{run:{size:19,italic:true,color:wordColors.gray}}),new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[3900,1900,3838],layout:TableLayoutType.FIXED,rows:[header,...ratingRows]}),wordInfoTable([['Dificuldade nesta semana',w.difficulty||'—'],['Onde ficou fácil ou difícil demais?',w.hard||'—']]));children.push(wordHeading(5,'Sua experiência'));fields.slice(7,12).forEach(([k,l])=>{children.push(new Paragraph({keepNext:true,spacing:{before:140,after:50},children:[new TextRun({text:l,font:'Arial',size:21,bold:true})]}),wordInfoTable([['Resposta',w[k]||'—']]))});children.push(wordHeading(6,'Sugestões e comentários livres'),wordParagraph(w.suggest||'—'));children.push(wordHeading(7,'Para fechar'),wordInfoTable([['Você recomendaria o projeto a outra pessoa hoje?',w.recommend||'—'],['O que falta para a resposta ser Sim?',w.missing||'—']]));return wordDocument(children,reportTypes.weekly)}
+function wordIdentificationRows(w,partial,dated,inputs,hours){const rows=[];const add=(label,value,always=false)=>{if(always||String(value||'').trim())rows.push([label,value||'—'])};add('Perfil de testes',PROFILE_LABELS[profileKey()],true);add('Nome do testador',String(config.testerName||'').trim());add(partial?'Período testado':'Semana',partial?testedPeriod(dated):formatBrDate(period.start)+' até '+formatBrDate(period.end),true);add(partial?'Horas registradas no período':'Horas registradas na semana',hours);add('Como testou',inputs.join(', '));add('Até onde chegou nos testes',w.progress);if(w.newgame)add(weeklyFieldLabel('newgame','Novo ciclo, sessão ou versão?'),w.newgame);return rows}
+function buildPartialWord(w){const p=w||partialData(),ds=reportDays(true),dated=days[active]?[active]:[],records=weekNotes(ds),inputs=[...new Set(dated.map(d=>profileMeta(days[d]?.S||{},profileKey()).input).filter(Boolean))],hours=hoursFor(dated),children=wordTitleBlock(reportTypes.partial);const addSection=(number,title,content)=>{if(!content.length)return;children.push(wordHeading(number,title),...content)};addSection(1,'Identificação',[wordInfoTable(wordIdentificationRows(p,true,dated,inputs,hours))]);if(p.summary)addSection(2,'Resumo dos testes',[wordParagraph(p.summary)]);const bugs=records.filter(n=>n.kind==='bug');if(bugs.length){const blocks=[];bugs.forEach((n,i)=>{if(i)blocks.push(wordParagraph('',{spacing:{after:100}}));blocks.push(wordBugBlock(n,bugNum(n.id)||i+1,true))});addSection(3,'Problemas encontrados',blocks)}const groups=[['obs',4,'Observações','Observação'],['ideia',5,'Ideias e pedidos','Ideia ou pedido'],['duvida',6,'Dúvidas','Dúvida']];groups.forEach(([kind,number,title,label])=>{const list=records.filter(n=>n.kind===kind);if(list.length)addSection(number,title,wordNoteBlocks(list,label))});return wordDocument(children,reportTypes.partial)}
+function buildWeeklyWord(w){const ds=reportDays(false),dated=selectedDays().filter(d=>d!=='legacy'),records=weekNotes(ds),inputs=[...new Set(dated.map(d=>profileMeta(days[d]?.S||{},profileKey()).input).filter(Boolean))],children=wordTitleBlock(reportTypes.weekly),aspectsNow=activeAspects(),ratingData=weeklyRatings();children.push(wordHeading(1,'Identificação'),wordInfoTable(wordIdentificationRows(w,false,dated,inputs,hoursFor(dated))));children.push(wordHeading(2,'Resumo da semana'),wordParagraph(w.summary||'—'),wordInfoTable([['Nota geral da semana',scoreText(w.score)]]));children.push(wordHeading(3,'Problemas e anotações'));const bugs=records.filter(n=>n.kind==='bug');if(bugs.length)bugs.forEach((n,i)=>{if(i)children.push(wordParagraph('',{spacing:{after:100}}));children.push(wordBugBlock(n,bugNum(n.id)||i+1,false))});else children.push(wordParagraph('Nenhum problema registrado.'));[['obs','Observações','Observação'],['ideia','Ideias e pedidos','Ideia ou pedido'],['duvida','Dúvidas','Dúvida']].forEach(([kind,title,label])=>{const list=records.filter(n=>n.kind===kind);if(list.length)children.push(wordSubheading(title),...wordNoteBlocks(list,label))});const {Table,TableRow,WidthType,TableLayoutType,Paragraph,TextRun}=window.docx;const header=new TableRow({cantSplit:true,tableHeader:true,children:[wordCell('Aspecto',{fill:wordColors.blue,width:3900,bold:true,color:wordColors.white}),wordCell('Nota',{fill:wordColors.blue,width:1900,bold:true,color:wordColors.white}),wordCell('Comentário',{fill:wordColors.blue,width:3838,bold:true,color:wordColors.white})]});const ratingRows=aspectsNow.map((a,i)=>new TableRow({cantSplit:true,children:[wordCell(a,{fill:wordColors.pale,width:3900,bold:true}),wordCell(scoreText(ratingData['r'+i]),{width:1900}),wordCell(ratingData['c'+i]||'—',{width:3838})]}));children.push(wordHeading(4,'Sua avaliação'),wordParagraph('Escala: Não avaliado · 1 — Muito ruim · 2 — Ruim · 3 — Regular · 4 — Bom · 5 — Excelente.',{run:{size:19,italic:true,color:wordColors.gray}}),new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[3900,1900,3838],layout:TableLayoutType.FIXED,rows:[header,...ratingRows]}),...([w.difficulty?['Dificuldade nesta semana',w.difficulty]:null,w.hard?['Onde ficou fácil ou difícil demais?',w.hard]:null].filter(Boolean).length?[wordInfoTable([w.difficulty?['Dificuldade nesta semana',w.difficulty]:null,w.hard?['Onde ficou fácil ou difícil demais?',w.hard]:null].filter(Boolean))]:[]));const experienceFields=fields.slice(7,12).filter(([k])=>w[k]);if(experienceFields.length){children.push(wordHeading(5,'Sua experiência'));experienceFields.forEach(([k,l])=>{children.push(new Paragraph({keepNext:true,spacing:{before:140,after:50},children:[new TextRun({text:weeklyFieldLabel(k,l),font:'Arial',size:21,bold:true})]}),wordInfoTable([['Resposta',w[k]]]))})}if(w.suggest)children.push(wordHeading(6,'Sugestões e comentários livres'),wordParagraph(w.suggest));const closingRows=[w.recommend?['Você recomendaria o projeto a outra pessoa hoje?',w.recommend]:null,w.missing?['O que falta para a resposta ser Sim?',w.missing]:null].filter(Boolean);if(closingRows.length)children.push(wordHeading(7,'Para fechar'),wordInfoTable(closingRows));return wordDocument(children,reportTypes.weekly)}
 function wordDateToken(d){return formatBrDate(d).replaceAll('/','-')}
-function wordFilename(partial){if(partial){const ds=partialDays(),stamp=ds.length===1?wordDateToken(ds[0]):ds.length>1?wordDateToken(ds[0])+'_a_'+wordDateToken(ds[ds.length-1]):wordDateToken(today());return projectSlug()+'_Relatorio-Parcial_'+stamp+'.docx'}const start=period.start?wordDateToken(period.start):wordDateToken(today()),end=period.end?wordDateToken(period.end):start;return projectSlug()+'_Relatorio-Semanal_'+start+(end!==start?'_a_'+end:'')+'.docx'}
-async function exportDocx(){const button=$('#export-docx'),msg=$('#copymsg');if(!window.docx){msg.textContent='A biblioteca de exportação não foi carregada. Verifique a conexão e tente novamente.';return}button.disabled=true;msg.textContent='Gerando documento Word…';try{lsSave();const w=weekData(),partial=w.reportType==='partial',wordDoc=partial?buildPartialWord(w):buildWeeklyWord(w),blob=await window.docx.Packer.toBlob(wordDoc),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=wordFilename(partial);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent='Documento Word exportado.'}catch(err){console.error(err);msg.textContent='Não foi possível gerar o Word. Tente novamente.'}finally{button.disabled=false;setTimeout(()=>{if(msg.textContent==='Documento Word exportado.')msg.textContent=''},4000)}}
+function wordFilename(partial){if(partial){const stamp=wordDateToken(active);return projectSlug()+'_Relatorio-Parcial_'+stamp+'.docx'}const start=period.start?wordDateToken(period.start):wordDateToken(today()),end=period.end?wordDateToken(period.end):start;return projectSlug()+'_Relatorio-Semanal_'+start+(end!==start?'_a_'+end:'')+'.docx'}
+async function exportDocx(){const button=$('#export-docx'),msg=$('#copymsg');if(!window.docx){msg.textContent='A biblioteca de exportação não foi carregada. Verifique a conexão e tente novamente.';return}button.disabled=true;msg.textContent='Gerando documento Word…';try{lsSave();const w=weekData(),partial=w.reportType==='partial',wordDoc=partial?buildPartialWord(partialData()):buildWeeklyWord(weeklyReportData(w)),blob=await window.docx.Packer.toBlob(wordDoc),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=wordFilename(partial);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);msg.textContent='Documento Word exportado.'}catch(err){console.error(err);msg.textContent='Não foi possível gerar o Word. Tente novamente.'}finally{button.disabled=false;setTimeout(()=>{if(msg.textContent==='Documento Word exportado.')msg.textContent=''},4000)}}
 function uniqueTexts(records){const seen=new Set(),out=[];for(const n of records){const text=String(n.text||'').trim(),key=text.toLocaleLowerCase('pt-BR');if(text&&!seen.has(key)){seen.add(key);out.push(text)}}return out}
 function hasWords(n,words){const text=(String(n.text||'')+' '+String(n.where||'')).toLocaleLowerCase('pt-BR');return words.some(word=>text.includes(word))}
 function fillEmpty(w,key,content){if(String(w[key]||'').trim())return 0;const value=Array.isArray(content)?content.filter(Boolean).join('\n\n'):String(content||'').trim();if(!value)return 0;w[key]=value;return 1}
 function autofillWeekly(){
-  const w=weekData();if(w.reportType!=='weekly')return;
+  const root=weekData();if(root.reportType!=='weekly')return;const w=weeklyReportData(root),ratingData=weeklyRatings();
   const records=weekNotes(reportDays(false));if(!records.length){const msg=$('#autofill-msg');if(msg)msg.textContent='Não há anotações suficientes no período selecionado.';return}
   let filled=0;
-  const aspectAreas=[['Sua experiência'],['Jogabilidade e mecânicas'],['Mundo, fases e progressão','Salvar e carregar'],['História e diálogos'],['Dublagem, músicas e sons'],['Visual'],['Controles','Menus e opções','Desempenho e estabilidade'],['Tutorial e clareza']];
-  aspectAreas.forEach((areas,i)=>{filled+=fillEmpty(w,'c'+i,uniqueTexts(records.filter(n=>areas.includes(n.area))).map(t=>'• '+t))});
+  const aspectAreas=PROFILE_ASPECT_AREAS[profileKey()]||[];
+  activeAspects().forEach((aspect,i)=>{const areas=aspectAreas[i]||[];const matching=areas.length?records.filter(n=>areas.includes(n.area)):records;filled+=fillEmpty(ratingData,'c'+i,uniqueTexts(matching).map(t=>'• '+t))});
   const counts={bug:records.filter(n=>n.kind==='bug').length,obs:records.filter(n=>n.kind==='obs').length,ideia:records.filter(n=>n.kind==='ideia').length,duvida:records.filter(n=>n.kind==='duvida').length};
   const summaryParts=[];if(counts.bug)summaryParts.push(counts.bug+' problema(s)');if(counts.obs)summaryParts.push(counts.obs+' observação(ões)');if(counts.ideia)summaryParts.push(counts.ideia+' ideia(s) ou pedido(s)');if(counts.duvida)summaryParts.push(counts.duvida+' dúvida(s)');
   filled+=fillEmpty(w,'summary',summaryParts.length?'No período, foram registrados '+summaryParts.join(', ')+'.':'');
@@ -621,19 +681,19 @@ function autofillWeekly(){
 }
 function renderWeekly(){
   const w=weekData();if(!reportTypes[w.reportType]){w.reportType='weekly';lsSave()}
-  if(!String(w.name||'').trim()&&String(config.testerName||'').trim())w.name=String(config.testerName).trim();
-  const partial=w.reportType==='partial',shownDays=partial?partialDays():selectedDays(),shownHours=hoursFor(shownDays)||'—';
+  const partial=w.reportType==='partial',data=partial?partialData():weeklyReportData(w),ratingData=partial?data:weeklyRatings();
+  const shownDays=partial?(days[active]?[active]:[]):selectedDays(),shownHours=hoursFor(shownDays)||'—';
   $('#weekly-title').textContent=partial?'Formulário dos testes em andamento':'Formulário semanal';
   $('#week-start').value=period.start;$('#week-end').value=period.end;$('#include-old').checked=period.old;
   $('#week-count').textContent=shownDays.length+' registro(s) de dia · '+weekNotes(reportDays(partial)).length+' anotações · '+shownHours+' h registradas';
-  const make=([k,l,type])=>{const label=partial?(partialLabels[k]||l):l;if(Array.isArray(type)){const options=k==='score'?scoreOptions(w[k]):`<option value="">—</option>`+type.map(x=>`<option ${w[k]===x?'selected':''}>${esc(x)}</option>`).join('');return `<label class="f">${esc(label)}<select data-week="${k}">${options}</select></label>`}return `<label class="f">${esc(label)}${type==='textarea'?`<textarea data-week="${k}">${esc(w[k]||'')}</textarea>`:`<input type="text" data-week="${k}" value="${esc(w[k]||'')}">`}</label>`};
+  const make=([k,l,type])=>{const label=partial?(k==='newgame'?weeklyFieldLabel(k,l):(partialLabels[k]||l)):weeklyFieldLabel(k,l);if(Array.isArray(type)){const options=k==='score'?scoreOptions(data[k]):`<option value="">—</option>`+type.map(x=>`<option ${data[k]===x?'selected':''}>${esc(x)}</option>`).join('');return `<label class="f">${esc(label)}<select data-week="${k}">${options}</select></label>`}return `<label class="f">${esc(label)}${type==='textarea'?`<textarea data-week="${k}">${esc(data[k]||'')}</textarea>`:`<input type="text" data-week="${k}" value="${esc(data[k]||'')}">`}</label>`};
   const reportType=`<label class="f">Tipo de relatório<select data-week="reportType">${Object.entries(reportTypes).map(([value,label])=>`<option value="${value}" ${w.reportType===value?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
-  if(partial){$('#weekly-fields').innerHTML=reportType+fields.slice(0,4).map(make).join('')}
+  if(partial){$('#weekly-fields').innerHTML=reportType+fields.slice(0,4).filter(([k])=>k!=='name').map(make).join('')}
   else{
     const fill=`<div class="actions"><button type="button" class="btn ghost" data-a="autofill">Preencher com minhas anotações</button></div><div class="msg" id="autofill-msg" role="status"></div>`;
     const scale='<h2>Avaliação por aspecto</h2><p class="intro">Escala: Não avaliado · 1 — Muito ruim · 2 — Ruim · 3 — Regular · 4 — Bom · 5 — Excelente.</p>';
-    const ratings=aspects.map((a,i)=>`<div class="ratingrow"><span>${esc(a)}</span><select aria-label="Nota ${esc(a)}" data-week="r${i}">${scoreOptions(w['r'+i])}</select><input type="text" data-week="c${i}" placeholder="Comentário (opcional)" value="${esc(w['c'+i]||'')}"></div>`).join('');
-    $('#weekly-fields').innerHTML=reportType+fields.slice(0,5).map(make).join('')+fill+scale+ratings+fields.slice(5,7).map(make).join('')+'<h2>Experiência pessoal</h2>'+fields.slice(7,12).map(make).join('')+'<h2>Sugestões e comentários</h2>'+fields.slice(12,13).map(make).join('')+'<h2>Recomendação</h2>'+fields.slice(13).map(make).join('');
+    const ratings=activeAspects().map((a,i)=>`<div class="ratingrow"><span>${esc(a)}</span><select aria-label="Nota ${esc(a)}" data-week="r${i}">${scoreOptions(ratingData['r'+i])}</select><input type="text" data-week="c${i}" placeholder="Comentário (opcional)" value="${esc(ratingData['c'+i]||'')}"></div>`).join('');
+    $('#weekly-fields').innerHTML=reportType+fields.slice(0,5).filter(([k])=>k!=='name').map(make).join('')+fill+scale+ratings+fields.slice(5,7).map(make).join('')+'<h2>Experiência pessoal</h2>'+fields.slice(7,12).map(make).join('')+'<h2>Sugestões e comentários</h2>'+fields.slice(12,13).map(make).join('')+'<h2>Recomendação</h2>'+fields.slice(13).map(make).join('');
   }
   renderSummary();
 }
@@ -641,14 +701,18 @@ function labelDay(d){return d==='legacy'?'Registros anteriores (sem data)':d.spl
 function renderDays(){const keys=Object.keys(days).sort().reverse();$('#active-day').innerHTML=keys.map(d=>`<option value="${d}">${labelDay(d)}</option>`).join('');$('#active-day').value=active;$('#day-list').innerHTML=keys.map(d=>`<div class="nc"><b>${labelDay(d)}</b><span class="sub">${days[d].notes.length} anotações · ${Object.keys(days[d].S.checks).length} marcações · ${esc(days[d].S.meta?.hours||'—')} h</span><button class="btn ghost sm" data-day="${d}">Abrir registro</button></div>`).join('')}
 function switchDay(d){if(!d)return;lsSave();if(!days[d])days[d]={S:{checks:{},meta:{input:''}},notes:[]};active=d;S=days[d].S;notes=days[d].notes;resetForm();lsSave();renderAll();renderDays();if(tab==='sum')renderWeekly()}
 $('#active-day').addEventListener('change',e=>switchDay(e.target.value));$('#open-day').onclick=()=>switchDay($('#pick-day').value);$('#day-list').onclick=e=>{const b=e.target.closest('[data-day]');if(b){switchDay(b.dataset.day);go('check')}};
-$('#weekly-fields').addEventListener('input',e=>{const key=e.target.dataset.week;if(key){weekData()[key]=e.target.value;lsSave();if(key==='reportType')renderWeekly();else renderSummary()}});
+$('#weekly-fields').addEventListener('input',e=>{const key=e.target.dataset.week;if(key){if(key==='reportType')weekData()[key]=e.target.value;else if(/^[rc]\d+$/.test(key)&&weekData().reportType==='weekly')weeklyRatings()[key]=e.target.value;else (weekData().reportType==='partial'?partialData():weeklyReportData(weekData()))[key]=e.target.value;lsSave();if(key==='reportType')renderWeekly();else renderSummary()}});
+$('#settings-close').addEventListener('click',()=>$('#project-settings').close());
 for(const [id,k] of [['week-start','start'],['week-end','end'],['include-old','old']])$('#'+id).addEventListener('change',e=>{const v=k==='old'?e.target.checked:e.target.value;const next={...period,[k]:v};if(next.start&&next.end&&next.start>next.end){alert('A data inicial deve ser anterior ou igual à final.');renderWeekly();return}period=next;lsSave();renderWeekly()});
 for(const [id,key] of [['cfg-project','projectName'],['cfg-tester','testerName']])$('#'+id).addEventListener('input',e=>{config[key]=e.target.value;lsSave();renderConfig();renderSummary()});
+$('#cfg-profile').addEventListener('change',e=>{const next=e.target.value;if(next===profileKey())return;if(recordCount()&&!confirm('Este projeto já possui registros. Trocar o perfil altera apenas os checklists e categorias exibidos; as anotações e o checklist anterior serão preservados. Continuar?')){e.target.value=profileKey();return}const area=$('#f-area').value,environment=Object.fromEntries([...document.querySelectorAll('#environment-fields [data-env]')].map(el=>[el.dataset.env,el.value]));config.profile=next;setActiveProfile();renderAreaOptions(AREAS.includes(area)?area:'');renderEnvironmentFields(environment);lsSave();renderAll();renderDays()});
+$('#custom-editor').addEventListener('input',e=>{const el=e.target;if(!el.dataset.custom)return;const i=Number(el.dataset.ci);config.customChecklist=config.customChecklist||[];if(el.dataset.custom==='title')config.customChecklist[i].title=el.value;else if(config.customChecklist[i]?.items?.[Number(el.dataset.ii)])config.customChecklist[i].items[Number(el.dataset.ii)].text=el.value;lsSave()});
+$('#custom-editor').addEventListener('change',e=>{if(e.target.dataset.custom){setActiveProfile();renderConfig();renderAreaOptions($('#f-area').value);renderChecklist();renderSummary()}});
+$('#custom-editor').addEventListener('click',e=>{const b=e.target.closest('[data-custom-action]');if(!b)return;config.customChecklist=config.customChecklist||[];const i=Number(b.dataset.ci),j=Number(b.dataset.ii);if(b.dataset.customAction==='add-category')config.customChecklist.push({id:uid(),title:'Nova categoria',items:[]});if(b.dataset.customAction==='remove-category')config.customChecklist.splice(i,1);if(b.dataset.customAction==='add-item')config.customChecklist[i].items.push({id:uid(),text:''});if(b.dataset.customAction==='remove-item')config.customChecklist[i].items.splice(j,1);setActiveProfile();lsSave();renderConfig();renderAreaOptions($('#f-area').value);renderChecklist();renderSummary()});
 $('#backup').onclick=()=>{lsSave();const blob=new Blob([JSON.stringify({days,active,weeks,period,config},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=projectSlug()+'_Backup_'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#restore').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.days||!Object.keys(j.days).length||!Object.values(j.days).every(d=>d.S&&d.S.checks&&Array.isArray(d.notes)))throw Error();if(!confirm('Substituir os registros locais pelo backup?'))return;days=j.days;active=days[j.active]?j.active:Object.keys(days)[0];weeks=j.weeks||{};period=j.period||{start:'',end:'',old:true};config={projectName:'',testerName:'',...(j.config||{})};S=days[active].S;notes=days[active].notes;lsSave();renderAll();renderDays();resetForm()}catch(err){alert('Backup inválido ou não foi possível restaurar.')}finally{e.target.value=''}};
 /* ---------- Início ---------- */
-$('#f-area').innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join('');
-syncForm();lsLoad();$('#pick-day').value=today();lsSave();renderAll();renderDays();go('check');
+lsLoad();setActiveProfile();renderAreaOptions();renderEnvironmentFields();syncForm();$('#pick-day').value=today();lsSave();renderAll();renderDays();go('check');
 mode='local';setStatus();
 </script>
 

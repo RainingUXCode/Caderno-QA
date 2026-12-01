@@ -7,13 +7,14 @@ Aplicação web offline para organizar testes de qualidade, registrar problemas 
 1. Baixe ou clone este repositório.
 2. Mantenha a estrutura de pastas intacta.
 3. Abra o arquivo `index.html` em um navegador atual, como Edge, Chrome ou Firefox.
-4. Na aba **Histórico**, informe o nome do projeto e, se desejar, o nome padrão do testador.
+4. Abra as **Configurações do projeto** pela engrenagem no cabeçalho para informar o projeto, o perfil de testes e, se desejar, o nome padrão do testador.
 
 Não é necessário instalar Node.js, VS Code ou qualquer outra ferramenta. As fontes e a biblioteca de exportação para Word estão incluídas para que a aplicação funcione sem internet.
 
 ## Recursos
 
-- Checklist de QA para menus, salvamento, narrativa, mecânicas, progressão, controles, visual, áudio, desempenho e situações incomuns.
+- Perfis de checklist para Jogos, Web, Mobile, API, Desktop e um checklist Personalizado.
+- Categorias funcionais por perfil, com opção independente de camada técnica e detalhes de ambiente.
 - Registro de bugs, observações, ideias e dúvidas, com contexto, reprodução e evidências.
 - Histórico diário e controle de horas.
 - Relatórios parciais e semanais.
